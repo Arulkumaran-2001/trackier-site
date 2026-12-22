@@ -1,0 +1,31 @@
+---
+// One hero for every inner page: breadcrumb, title, lead, optional actions (default slot),
+// optional meta (slot "meta") and optional right column (slot "aside").
+const { eyebrow, title, lead, center = false, crumbs } = Astro.props as { eyebrow?: string; title: string; lead?: string; center?: boolean; crumbs?: [string, string?][] };
+const trail: [string, string?][] = crumbs ?? [["Home", "/"], [eyebrow ?? title]];
+const hasAside = Astro.slots.has("aside");
+const hasActions = Astro.slots.has("default");
+const hasMeta = Astro.slots.has("meta");
+---
+<section class="dark relative isolate overflow-hidden mesh">
+  <div class="grid-lines absolute inset-0 -z-10"></div>
+  <div class:list={["wrap hero-pad relative", hasAside && "grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]"]}>
+    <div class:list={[center && "text-center"]}>
+      <nav aria-label="Breadcrumb" class="text-sm text-sky/70">
+        <ol class:list={["flex flex-wrap items-center gap-x-2 gap-y-1", center && "justify-center"]}>
+          {trail.map(([label, href], i) => (
+            <li class="flex items-center gap-2">
+              {i > 0 && <span aria-hidden="true">/</span>}
+              {href ? <a href={href} class="inline-flex min-h-6 items-center hover:text-white">{label}</a> : <span class="text-sky" aria-current="page">{label}</span>}
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <h1 class:list={["mt-6 max-w-4xl !text-white", center && "mx-auto"]}>{title}</h1>
+      {lead && <p class:list={["mt-6 max-w-2xl text-lg text-white/80 sm:text-xl", center && "mx-auto"]}>{lead}</p>}
+      {hasMeta && <div class="mt-8 max-w-2xl"><slot name="meta" /></div>}
+      {hasActions && <div class:list={["mt-8 flex flex-wrap gap-4", center && "justify-center"]}><slot /></div>}
+    </div>
+    {hasAside && <div class="w-full"><slot name="aside" /></div>}
+  </div>
+</section>

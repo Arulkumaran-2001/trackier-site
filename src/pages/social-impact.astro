@@ -1,0 +1,12 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Cta from "../components/Cta.astro";
+import Icon from "../components/Icon.astro";
+const pillars = [["Education", "Free workshops that teach students and small businesses the basics of digital marketing.", "bolt", ["Quarterly open workshops", "Mentoring for first-time marketers", "Free learning guides"]], ["Community", "Volunteer days and matched giving for causes our team nominates.", "users", ["Paid volunteer days", "Matched giving", "Team-nominated causes"]], ["Responsible tech", "Privacy-first defaults, energy-aware hosting and plain-language policies.", "globe", ["Consent before cookies", "Efficient hosting choices", "Policies in plain words"]]] as const;
+---
+<Base title="Social impact" description="How the team gives back through education, community and responsible technology (sample content).">
+  <PageHero eyebrow="Social impact" title="Growing with the people around us" lead="Sample programme written for this exercise: three areas where a team like ours can give back." />
+  <section class="section"><div class="wrap grid gap-6 md:grid-cols-3">{pillars.map(([t, d, i, b]) => <div class="card card-hover reveal flex flex-col"><span class="icon-box"><Icon name={i} /></span><h2 class="mt-5 !text-xl">{t}</h2><p class="mt-2 text-grey">{d}</p><ul class="mt-5 grid gap-2.5 border-t border-line pt-5">{b.map((x) => <li class="flex gap-3"><Icon name="check" size={18} class="mt-1 shrink-0 text-blue" />{x}</li>)}</ul></div>)}</div></section>
+  <Cta title="Know a cause we should support?" text="Tell us and the team will consider it for the next volunteer day." />
+</Base>

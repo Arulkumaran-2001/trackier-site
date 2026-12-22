@@ -1,0 +1,48 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import Cover from "../../components/Cover.astro";
+import LeadForm from "../../components/LeadForm.astro";
+import { render } from "astro:content";
+import { getPosts, fmtDate } from "../../lib/blog";
+import { site } from "../../data/site";
+export async function getStaticPaths() { return (await getPosts()).map((p) => ({ params: { slug: p.id }, props: { post: p } })); }
+const { post } = Astro.props;
+const posts = await getPosts();
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
+const more = posts.filter((p) => p.id !== post.id && p.data.category === post.data.category).concat(posts.filter((p) => p.id !== post.id && p.data.category !== post.data.category)).slice(0, 3);
+const ld = [{ "@context": "https://schema.org", "@type": "Article", headline: post.data.title, datePublished: post.data.date.toISOString().slice(0, 10), description: post.data.excerpt, author: { "@type": "Organization", name: "Pathwise" }, publisher: { "@type": "Organization", name: "Pathwise" }, mainEntityOfPage: `${site.url}/blog/${post.id}/` }];
+---
+<Base title={post.data.title} description={post.data.excerpt} type="article" published={post.data.date.toISOString().slice(0, 10)} jsonLd={ld}>
+  <article>
+    <PageHero title={post.data.title} crumbs={[["Home", "/"], ["Blog", "/blog/"], [post.data.category]]}>
+      <p slot="meta" class="text-sky/75">{fmtDate(post.data.date, "long")} &middot; {post.data.read} min read &middot; Pathwise editorial team</p>
+    </PageHero>
+    <div class="wrap grid gap-12 py-16 lg:grid-cols-[minmax(0,46rem)_300px] lg:justify-between lg:py-24">
+      <div>
+        <Cover seed={post.id} class="mb-10 rounded-xl" />
+        <div class="prose-t">
+          <p class="text-xl text-ink">{post.data.excerpt}</p>
+          <Content />
+        </div>
+        <div class="card mt-14 flex items-start gap-4 !p-6"><span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-navy font-bold text-mint" aria-hidden="true">P</span><div><p class="font-semibold text-navy">Written by the Pathwise editorial team</p><p class="mt-1 text-grey">Practical notes from people who have run partner programmes. Sample article for this exercise.</p></div></div>
+        <div class="card mt-8 grid gap-6 !p-6 sm:!p-8"><div><p class="text-xl font-semibold text-navy">Get new guides by email</p><p class="mt-2 text-grey">One short email when we publish something worth your time.</p></div><LeadForm type="newsletter" cta="Subscribe" /></div>
+      </div>
+      <aside class="hidden lg:sticky lg:top-24 lg:block lg:self-start">
+        <nav class="card !p-6" aria-label="On this page"><p class="font-semibold text-navy">On this page</p>
+          <ul class="mt-4 grid gap-2.5 text-[0.95rem]" id="toc">{toc.map((s) => <li><a href={`#${s.slug}`} class="block border-l-2 border-line pl-3 text-grey hover:text-blue aria-[current=true]:border-blue aria-[current=true]:font-semibold aria-[current=true]:text-blue">{s.text}</a></li>)}</ul></nav>
+      </aside>
+    </div>
+  </article>
+  <section class="section bg-mist/60"><div class="wrap"><h2 class="reveal text-3xl">Keep reading</h2>
+    <div class="mt-12 grid gap-6 sm:grid-cols-3">{more.map((p) => <a href={`/blog/${p.id}/`} class="card card-hover reveal flex flex-col overflow-hidden !p-0"><Cover seed={p.id} /><div class="p-6"><span class="text-xs font-semibold text-blue">{p.data.category}</span><h3 class="mt-2 text-lg">{p.data.title}</h3></div></a>)}</div></div></section>
+  <script>
+    const links = [...document.querySelectorAll<HTMLAnchorElement>("#toc a")];
+    const heads = links.map((a) => document.getElementById(a.hash.slice(1))!).filter(Boolean);
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.setAttribute("aria-current", String(a.hash === "#" + (e.target as HTMLElement).id))); }), { rootMargin: "-20% 0px -70% 0px" });
+      heads.forEach((h) => io.observe(h));
+    }
+  </script>
+</Base>

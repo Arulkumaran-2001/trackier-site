@@ -1,0 +1,37 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import LeadForm from "../components/LeadForm.astro";
+import Faq from "../components/Faq.astro";
+import Icon from "../components/Icon.astro";
+import { testimonials } from "../data/site";
+const steps = [["Tell us your goals", "Share your channels, partners and what you want to improve."], ["See it on your use case", "A 30-minute walkthrough of tracking, fraud rules and payouts."], ["Get a clear plan", "A written summary with next steps and a quote if you want one."]];
+const faq = [
+  { q: "How long is the demo?", a: "About 30 minutes, with time for your questions." },
+  { q: "Do I need to prepare anything?", a: "No. If you have a campaign in mind, bring it and we will use it as the example." },
+  { q: "Can my team join?", a: "Yes. Invite anyone who works on partners, finance or analytics." },
+];
+---
+<Base title="Book a demo" description="See Pathwise on your own use case. A 30-minute walkthrough with a product specialist.">
+  <PageHero title="See how Pathwise fits your programme" lead="A 30-minute walkthrough with a product specialist, built around your channels, partners and goals." crumbs={[["Home", "/"], ["Book a demo"]]}>
+    <div slot="meta">
+      <ul class="grid gap-4 text-white/90">
+        {["Live tour of tracking, fraud rules and payouts", "Your questions answered on the call", "A written summary and next steps afterwards"].map((t) => <li class="flex gap-3"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10 text-mint"><Icon name="check" size={14} /></span>{t}</li>)}
+      </ul>
+      <figure class="glass mt-10 rounded-xl p-6">
+        <blockquote class="text-lg text-white">{testimonials[0].quote}</blockquote>
+        <figcaption class="mt-4 text-sm text-sky/80">{testimonials[0].role}, {testimonials[0].org}</figcaption>
+      </figure>
+    </div>
+    <div slot="aside" class="rounded-2xl bg-white p-6 shadow-pop sm:p-8">
+      <h2 class="text-2xl">Request your demo</h2>
+      <p class="mb-6 mt-2 text-grey">We reply within one working day.</p>
+      <LeadForm type="demo" cta="Book my demo" interest message />
+    </div>
+  </PageHero>
+  <section class="section"><div class="wrap">
+    <div class="reveal max-w-2xl"><span class="eyebrow">What happens next</span><h2 class="mt-4">Three steps from request to plan</h2></div>
+    <ol class="mt-12 grid gap-6 md:grid-cols-3">{steps.map(([t, d], i) => <li class="card reveal"><span class="grid h-10 w-10 place-items-center rounded-lg bg-navy font-bold text-mint">{i + 1}</span><h3 class="mt-5 text-lg">{t}</h3><p class="mt-2 text-grey">{d}</p></li>)}</ol>
+  </div></section>
+  <Faq items={faq} title="Demo questions" />
+</Base>

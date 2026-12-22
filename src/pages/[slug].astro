@@ -1,0 +1,148 @@
+---
+import Base from "../layouts/Base.astro";
+import Mock from "../components/Mock.astro";
+import Icon from "../components/Icon.astro";
+import Faq from "../components/Faq.astro";
+import Cta from "../components/Cta.astro";
+import { products } from "../data/products";
+import { solutions } from "../data/solutions";
+import { integrations } from "../data/integrations";
+import { site } from "../data/site";
+
+export function getStaticPaths() {
+  return [
+    ...products.map((p) => ({ params: { slug: p.slug }, props: { kind: "product" as const, id: p.slug } })),
+    ...solutions.map((s) => ({ params: { slug: s.slug }, props: { kind: "solution" as const, id: s.slug } })),
+  ];
+}
+const { kind, id } = Astro.props;
+const product = kind === "product" ? products.find((p) => p.slug === id)! : null;
+const solution = kind === "solution" ? solutions.find((s) => s.slug === id)! : null;
+const related = kind === "product" ? products.filter((p) => p.slug !== id).slice(0, 3) : solutions.filter((s) => s.slug !== id).slice(0, 3);
+const title = product ? product.h1 : solution!.h1;
+const lead = product ? product.lead : solution!.lead;
+const faq = product ? product.faq : solution!.faq;
+const heroMock = product ? product.blocks[0].mock : "chart";
+const ld = product ? [{ "@context": "https://schema.org", "@type": "SoftwareApplication", name: `Pathwise ${product.name}`, applicationCategory: "BusinessApplication", operatingSystem: "Web", description: product.summary, url: `${site.url}/${product.slug}/` }] : [];
+const chips = integrations.filter((_, i) => (id!.length + i) % 3 === 0).slice(0, 8);
+const mono = (n: string) => n.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+const before = product ? ["Reports in several tools", "Manual checks every morning", "Disputes over numbers"] : ["Spreadsheets and email threads", "Late, uncertain payouts", "Fraud found after the fact"];
+const after = product ? ["One dashboard for every partner", "Rules that run on their own", "Numbers everyone can verify"] : ["One live source of truth", "Approved payouts on schedule", "Invalid traffic blocked in real time"];
+const tiles = product ? product.stats : [solution!.stat, { value: "Minutes", label: "to launch a campaign" }, { value: "24/7", label: "fraud protection" }];
+---
+<Base title={title} description={lead} jsonLd={ld}>
+  <!-- hero -->
+  <section class="dark relative isolate overflow-hidden mesh">
+    <div class="grid-lines absolute inset-0 -z-10"></div>
+    <div class="wrap grid items-center gap-12 hero-pad lg:grid-cols-[1.05fr_0.95fr]">
+      <div>
+        <nav aria-label="Breadcrumb" class="text-sm text-sky/70"><a href="/" class="hover:text-white">Home</a> <span aria-hidden="true">/</span> {product ? "Platform" : "Solutions"} <span aria-hidden="true">/</span> <span class="text-sky">{product ? product.name : solution!.name}</span></nav>
+        <h1 class="mt-6 !text-[clamp(2.2rem,5.4vw,4.2rem)] !leading-[1.04] !text-white">{title}</h1>
+        <p class="mt-6 max-w-xl text-lg text-white/80 sm:text-xl">{lead}</p>
+        <div class="mt-9 flex flex-wrap gap-4">
+          <a href="/request-demo/" class="btn btn-accent" data-cta={`${id}_hero_demo`}>Book a Demo <Icon name="arrow" size={18} /></a>
+          <a href="/free-trial/" class="btn btn-ghost-dark" data-cta={`${id}_hero_trial`}>Start free trial</a>
+        </div>
+      </div>
+      <div class="relative mx-auto w-full max-w-xl">
+        <div class="glass ring-glow rounded-2xl p-2.5"><Mock kind={heroMock} /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- proof strip -->
+  <section class="border-b border-line bg-white" aria-label="Highlights">
+    <div class="wrap grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      {tiles.map((s) => <div class="reveal px-4 py-8 text-center"><p class="text-3xl font-extrabold text-navy sm:text-4xl">{s.value}</p><p class="mt-1 text-grey">{s.label}</p></div>)}
+    </div>
+  </section>
+
+  {product && (
+    <>
+      <!-- sticky feature tour -->
+      <section class="section bg-mist/60" data-tour>
+        <div class="wrap">
+          <div class="reveal max-w-3xl"><span class="eyebrow">What you can do</span><h2 class="mt-4">Everything in {product.name}</h2></div>
+          <div class="mt-12 grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+            <ol class="grid gap-6 lg:gap-0">
+              {product.blocks.map((b, i) => (
+                <li data-step class="rounded-2xl border border-line bg-white p-6 shadow-card lg:flex lg:min-h-[60vh] lg:flex-col lg:justify-center lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+                  <span class="grid h-11 w-11 place-items-center rounded-lg bg-blue font-bold text-white">{i + 1}</span>
+                  <h3 class="mt-5 text-3xl">{b.title}</h3><p class="mt-3 max-w-md text-grey">{b.text}</p>
+                  <ul class="mt-5 grid gap-2.5">{b.bullets.map((x) => <li class="flex gap-3"><Icon name="check" size={18} class="mt-1 shrink-0 text-green" />{x}</li>)}</ul>
+                  <div class="mt-6 lg:hidden"><Mock kind={b.mock} /></div>
+                </li>
+              ))}
+            </ol>
+            <div class="relative hidden lg:block"><div class="sticky top-28">
+              <div class="relative h-[460px]">{product.blocks.map((b) => <div data-panel class="step-panel"><Mock kind={b.mock} class="h-full ring-glow" /></div>)}</div>
+              <div class="mt-6 flex justify-center gap-2">{product.blocks.map((b) => <button data-dot type="button" class="grid h-6 w-10 place-items-center" aria-label={b.title}><span class="block h-1.5 w-8 rounded-full bg-line transition-colors"></span></button>)}</div>
+            </div></div>
+          </div>
+        </div>
+      </section>
+    </>
+  )}
+
+  {solution && (
+    <>
+      <section class="section">
+        <div class="wrap">
+          <div class="reveal max-w-3xl"><span class="eyebrow">What changes for your team</span><h2 class="mt-4">Made for {solution.name} teams</h2></div>
+          <div class="mt-12 grid gap-6 lg:grid-cols-3">
+            {solution.benefits.map((b, i) => (
+              <div class="tile reveal" style={`transition-delay:${i * 70}ms`}>
+                <span class="grid h-12 w-12 place-items-center rounded-lg bg-navy font-extrabold text-mint">{i + 1}</span>
+                <h3 class="mt-5 text-2xl">{b.title}</h3><p class="mt-3 text-grey">{b.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section class="section bg-mist/60">
+        <div class="wrap grid items-center gap-12 lg:grid-cols-2">
+          <div>
+            <span class="eyebrow reveal">How it works</span><h2 class="reveal mt-5">Live in three steps</h2>
+            <ol class="relative mt-12 grid gap-8 before:absolute before:bottom-4 before:left-[1.2rem] before:top-4 before:w-px before:bg-blue/30">
+              {solution.steps.map((s, i) => <li class="reveal relative flex gap-6"><span class="z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blue font-bold text-white ring-4 ring-mist">{i + 1}</span><span><b class="block text-lg text-navy">{s.title}</b><span class="text-grey">{s.text}</span></span></li>)}
+            </ol>
+          </div>
+          <Mock kind="chart" class="ring-glow" />
+        </div>
+      </section>
+    </>
+  )}
+
+  <!-- before / after -->
+  <section class="section">
+    <div class="wrap">
+      <div class="reveal max-w-3xl"><span class="eyebrow">The difference</span><h2 class="mt-4">From scattered to simple</h2></div>
+      <div class="mt-12 grid gap-6 md:grid-cols-2">
+        <div class="tile reveal"><p class="text-sm font-bold uppercase tracking-wider text-pink">Before</p><ul class="mt-5 grid gap-4">{before.map((t) => <li class="flex gap-3 text-ink"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-pink/10 text-pink"><Icon name="close" size={14} /></span>{t}</li>)}</ul></div>
+        <div class="tile tile-dark reveal"><p class="text-sm font-bold uppercase tracking-wider text-mint">With Pathwise</p><ul class="mt-5 grid gap-4">{after.map((t) => <li class="flex gap-3 text-white"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-mint/20 text-mint"><Icon name="check" size={14} /></span>{t}</li>)}</ul></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- integrations -->
+  <section class="section pt-0">
+    <div class="wrap">
+      <div class="rounded-2xl border border-line bg-white p-8 shadow-card sm:p-12">
+        <div class="flex flex-wrap items-end justify-between gap-4"><div class="max-w-xl"><h2 class="text-3xl">Connects to the tools you already use</h2><p class="mt-3 text-grey">Plugin, postback, webhook or API.</p></div><a href="/partner-ecosystem/" class="btn btn-ghost">Browse integrations</a></div>
+        <ul class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">{chips.map((c) => <li class="flex items-center gap-3 rounded-xl bg-mist px-4 py-3"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white text-sm font-bold text-blue" aria-hidden="true">{mono(c.name)}</span><span class="truncate font-semibold text-navy">{c.name}</span></li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <Faq items={faq} />
+
+  <section class="section pt-0">
+    <div class="wrap">
+      <h2 class="reveal text-3xl">Keep exploring</h2>
+      <div class="mt-8 grid gap-6 sm:grid-cols-3">
+        {related.map((r) => <a href={`/${r.slug}/`} class="tile reveal group flex items-center gap-4 !p-5"><span class="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-navy text-mint"><Icon name={r.icon} size={22} /></span><span class="font-bold text-navy">{r.name}</span><Icon name="arrow" class="ml-auto text-blue" size={18} /></a>)}
+      </div>
+    </div>
+  </section>
+  <Cta />
+</Base>

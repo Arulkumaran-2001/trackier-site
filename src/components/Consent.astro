@@ -1,0 +1,17 @@
+<div id="consent" hidden role="dialog" aria-label="Cookie preferences" class="fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-3xl rounded-xl border border-line bg-white p-5 shadow-pop sm:p-6">
+  <p class="font-bold text-navy">We use cookies, only if you say so</p>
+  <p class="mt-1 text-[0.95rem] text-grey">Analytics help us improve the site. Marketing cookies measure campaigns. Nothing optional loads until you choose.</p>
+  <details class="mt-3 text-[0.95rem]">
+    <summary class="cursor-pointer font-semibold text-blue">Choose individually</summary>
+    <div class="mt-3 grid gap-2">
+      <label class="flex items-center gap-3"><input type="checkbox" checked disabled class="ctl" /> Essential (always on)</label>
+      <label class="flex items-center gap-3"><input type="checkbox" name="analytics" class="ctl" /> Analytics</label>
+      <label class="flex items-center gap-3"><input type="checkbox" name="marketing" class="ctl" /> Marketing</label>
+      <button type="button" data-consent="save" class="btn btn-ghost mt-1 w-fit !py-2">Save my choice</button>
+    </div>
+  </details>
+  <div class="mt-4 flex flex-wrap gap-3">
+    <button type="button" data-consent="all" class="btn btn-primary !py-2.5">Accept all</button>
+    <button type="button" data-consent="none" class="btn btn-ghost !py-2.5">Reject optional</button>
+  </div>
+</div>

@@ -1,0 +1,26 @@
+---
+// One form for every lead: the type changes the fields and the thank-you message.
+const { type = "contact", cta = "Send", interest = false, message = false, dark = false, resource = "" } = Astro.props as { type?: "demo" | "trial" | "contact" | "quote" | "resource" | "newsletter"; cta?: string; interest?: boolean; message?: boolean; dark?: boolean; resource?: string };
+const interests = ["Affiliate programme", "Ad network / agency", "App growth", "Influencer tracking", "Fraud prevention", "Something else"];
+---
+<form data-lead={type} novalidate class="@container grid gap-4" aria-describedby="status">
+  <div class="grid gap-4 @sm:grid-cols-2">
+    <div><label class="label" for={`${type}-fn`}>First name *</label><input id={`${type}-fn`} name="first_name" autocomplete="given-name" maxlength="60" class="field" data-req required /></div>
+    <div><label class="label" for={`${type}-ln`}>Last name</label><input id={`${type}-ln`} name="last_name" autocomplete="family-name" maxlength="60" class="field" /></div>
+  </div>
+  <div><label class="label" for={`${type}-em`}>Work email *</label><input id={`${type}-em`} type="email" name="email" autocomplete="email" maxlength="254" inputmode="email" class="field" placeholder="you@company.com" data-req required /></div>
+  <div class="grid gap-4 @sm:grid-cols-2">
+    <div><label class="label" for={`${type}-co`}>Company *</label><input id={`${type}-co`} name="company" autocomplete="organization" maxlength="120" class="field" data-req required /></div>
+    <div><label class="label" for={`${type}-ph`}>Phone</label><input id={`${type}-ph`} type="tel" name="phone" autocomplete="tel" maxlength="24" inputmode="tel" class="field" /></div>
+  </div>
+  {interest && (
+    <div><label class="label" for={`${type}-in`}>What are you looking to do?</label>
+      <select id={`${type}-in`} name="interest" class="field"><option value="">Select one</option>{interests.map((i) => <option>{i}</option>)}</select></div>
+  )}
+  {message && <div><label class="label" for={`${type}-msg`}>How can we help?</label><textarea id={`${type}-msg`} name="message" rows="4" maxlength="1000" class="field"></textarea></div>}
+  {resource && <input type="hidden" name="resource" value={resource} />}
+  <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] h-0 w-0 opacity-0" />
+  <button type="submit" class="btn btn-primary w-full" data-cta={`form_${type}`}>{cta}</button>
+  <p id="status" data-status role="status" aria-live="polite" class="form-status"></p>
+  <p class:list={["text-xs", dark ? "text-sky/70" : "text-grey"]}>By submitting you agree to be contacted about Pathwise. Your details are used only for this request.</p>
+</form>

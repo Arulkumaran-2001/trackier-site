@@ -1,0 +1,21 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+---
+<Base title="Billing policy" description="How billing works on the platform.">
+  <PageHero title="Billing policy" lead="Sample text for a design exercise. Last updated 1 December 2026." crumbs={[["Home", "/"], ["Billing policy"]]} />
+  <section class="section"><div class="wrap grid gap-12 lg:grid-cols-[1fr_260px]">
+    <div class="prose-t">
+    <h2>Summary</h2><p>This page shows the layout of a policy document. It is placeholder copy and is not legal advice.</p>
+    <h2>What this exercise site collects</h2><p>Form submissions (name, work email, company, message) and, if you accept cookies, anonymous usage events such as page views and button clicks. Campaign tags in the address (for example utm_source) are stored on your device for up to 90 days to credit the right channel.</p>
+    <ul><li>Your choice on cookies is saved on your device and can be changed from the footer</li><li>Optional analytics and marketing storage stay off until you accept</li><li>Form data is sent only to the address configured for this site</li></ul>
+    <h2>Your choices</h2><p>You can clear stored data in your browser settings at any time, or reopen cookie settings from the footer.</p>
+    <h2>Contact</h2><p>Questions about this page can be sent through the <a href="/contact-us/">contact form</a>.</p>
+  </div>
+    <aside class="hidden lg:sticky lg:top-24 lg:block lg:self-start"><nav class="card !p-6" aria-label="On this page"><p class="font-semibold text-navy">On this page</p><ul class="mt-4 grid gap-2.5 text-[0.95rem]" id="toc"></ul></nav></aside>
+  </div></section>
+  <script>
+    const toc = document.getElementById("toc")!;
+    document.querySelectorAll<HTMLElement>(".prose-t h2").forEach((h) => { const id = h.textContent!.toLowerCase().replace(/[^a-z0-9]+/g, "-"); h.id = id; const li = document.createElement("li"); li.innerHTML = '<a class="text-grey hover:text-blue" href="#' + id + '">' + h.textContent + "</a>"; toc.append(li); });
+  </script>
+</Base>

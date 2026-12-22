@@ -1,0 +1,29 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Icon from "../components/Icon.astro";
+import Cta from "../components/Cta.astro";
+import { controls, compliance, subprocessors, trustUpdates } from "../data/trust";
+---
+<Base title="Trust center: security, privacy and compliance" description="How we protect data: controls, compliance, subprocessors and recent updates (sample content for this exercise).">
+  <PageHero eyebrow="Trust center" title="Security and privacy, in the open" lead="How we protect your data and where it goes. Sample content written for this exercise.">
+    <a href="#controls" class="btn btn-accent">Our controls</a><a href="#subprocessors" class="btn btn-ghost-dark">Subprocessors</a>
+  </PageHero>
+  <section id="compliance" class="section"><div class="wrap">
+    <h2 class="reveal">Compliance</h2>
+    <div class="mt-12 grid gap-6 md:grid-cols-3">{compliance.map(([a, b]) => <div class="card reveal"><span class="icon-box"><Icon name="shield" /></span><h3 class="mt-5 text-lg">{a}</h3><p class="mt-2 text-grey">{b}</p></div>)}</div>
+  </div></section>
+  <section id="controls" class="section bg-mist/60"><div class="wrap">
+    <h2 class="reveal">Controls</h2>
+    <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{controls.map((c) => <div class="card card-hover reveal"><span class="icon-box"><Icon name={c.i} /></span><h3 class="mt-5 text-lg">{c.t}</h3><p class="mt-2 text-grey">{c.d}</p></div>)}</div>
+  </div></section>
+  <section id="subprocessors" class="section"><div class="wrap max-w-4xl">
+    <h2 class="reveal">Subprocessors</h2><p class="mt-3 text-grey">Third parties that may process customer data on our behalf (sample list).</p>
+    <div class="relative mt-8 overflow-x-auto rounded-xl border border-line"><table class="w-full min-w-[520px] text-left"><thead class="bg-mist"><tr><th scope="col" class="p-4">Service</th><th scope="col" class="p-4">Purpose</th><th scope="col" class="p-4">Region</th></tr></thead>
+      <tbody>{subprocessors.map(([a, b, c]) => <tr class="border-t border-line"><th scope="row" class="p-4 font-semibold text-navy">{a}</th><td class="p-4 text-grey">{b}</td><td class="p-4 text-grey">{c}</td></tr>)}</tbody></table></div>
+    <h2 class="reveal mt-16 text-3xl">Recent updates</h2>
+    <ul class="mt-6 grid gap-3">{trustUpdates.map(([d, t]) => <li class="flex flex-wrap gap-4 rounded-xl border border-line px-5 py-4"><time datetime={d} class="font-bold text-blue">{new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</time><span class="text-navy">{t}</span></li>)}</ul>
+    <p class="mt-10 text-grey">Questions, or need a security questionnaire completed? <a href="/contact-us/" class="font-semibold text-blue underline underline-offset-4">Contact the team</a>.</p>
+  </div></section>
+  <Cta />
+</Base>

@@ -1,0 +1,46 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Cta from "../components/Cta.astro";
+import Icon from "../components/Icon.astro";
+import { alts, rowLabels, ours } from "../data/compare";
+const mono = (n: string) => n.split(/[\s-]+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+const mark = (v: string) => v;
+---
+<Base title="Compare Pathwise with other ways of tracking partners" description="An honest look at spreadsheets, built-in ad tracking, enterprise suites, open-source trackers, in-house builds and link shorteners.">
+  <PageHero eyebrow="Compare" title="Honest comparisons with the alternatives" lead="Most teams are not choosing between brands. They are choosing between approaches. Here is how each one holds up." />
+  <section class="section"><div class="wrap">
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {alts.map((a) => (
+        <a href={`/compare/${a.slug}/`} class="card card-hover reveal flex flex-col">
+          <span class="icon-box font-bold" aria-hidden="true">{mono(a.name)}</span>
+          <p class="mt-5 text-sm font-semibold text-blue">Pathwise vs</p><h2 class="!text-2xl">{a.name}</h2>
+          <p class="mt-3 flex-1 text-grey">{a.blurb}</p>
+          <span class="mt-6 inline-flex items-center gap-2 font-semibold text-blue">See the comparison <Icon name="arrow" size={18} /></span>
+        </a>
+      ))}
+    </div>
+  </div></section>
+  <section class="section bg-mist/60 pt-0"><div class="wrap pt-20 lg:pt-28">
+    <div class="reveal max-w-2xl"><span class="eyebrow">At a glance</span><h2 class="mt-4">Every approach, one table</h2></div>
+    <div class="relative mt-12 overflow-x-auto rounded-xl border border-line bg-white shadow-card">
+      <table class="w-full min-w-[860px] text-left text-[0.95rem]">
+        <caption class="sr-only">Capabilities by approach</caption>
+        <thead class="bg-mist"><tr><th scope="col" class="p-4">Capability</th><th scope="col" class="p-4 text-blue">Pathwise</th>{alts.map((a) => <th scope="col" class="p-4">{a.name}</th>)}</tr></thead>
+        <tbody>
+          {rowLabels.map((r) => (
+            <tr class="border-t border-line">
+              <th scope="row" class="p-4 font-semibold text-navy">{r}</th>
+              {[ours[r], ...alts.map((a) => a.rows[r])].map((v, n) => (
+                <td class:list={["p-4", n === 0 && "bg-mist/50"]}>
+                  {v === "yes" ? <span class="text-green"><Icon name="check" size={18} /><span class="sr-only">Yes</span></span> : v === "no" ? <span class="text-pink"><Icon name="close" size={18} /><span class="sr-only">No</span></span> : <span class="text-ink">{mark(v)}</span>}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div></section>
+  <Cta title="Not sure which approach fits?" text="Tell us how you track partners today and we will give you a straight answer." />
+</Base>

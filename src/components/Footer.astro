@@ -1,0 +1,27 @@
+---
+import Logo from "./Logo.astro";
+import { footerColumns } from "../data/site";
+const year = new Date().getFullYear();
+---
+<footer class="dark bg-navy text-sky/80">
+  <div class="wrap pb-8 pt-14 sm:pt-16">
+    <div class="grid gap-12 lg:grid-cols-[1.3fr_repeat(5,1fr)]">
+      <div>
+        <a href="/" aria-label="Pathwise home" class="inline-flex min-h-10 items-center"><Logo dark /></a>
+        <p class="mt-5 max-w-xs text-[0.95rem] leading-relaxed">One platform to track, manage and pay every partner, with fraud protection built in.</p>
+      </div>
+      {footerColumns.map((c) => (
+        <nav aria-label={c.title}>
+          <p class="mb-3 text-base font-semibold text-white">{c.title}</p>
+          <ul class="grid gap-1 text-[0.95rem]">
+            {c.links.map((l) => <li><a href={l.href} class="inline-flex min-h-7 items-center hover:text-white">{l.label}</a></li>)}
+          </ul>
+        </nav>
+      ))}
+    </div>
+    <div class="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm lg:pr-24 sm:flex-row sm:items-center sm:justify-between">
+      <p>&copy; {year} Pathwise. A design and build exercise using public information, with original sample copy.</p>
+      <p class="flex gap-6"><button type="button" data-open-consent class="inline-flex min-h-7 items-center hover:text-white">Cookie settings</button></p>
+    </div>
+  </div>
+</footer>

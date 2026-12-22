@@ -1,0 +1,66 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import Cta from "../../components/Cta.astro";
+import Icon from "../../components/Icon.astro";
+import { alts, rowLabels, ours } from "../../data/compare";
+export function getStaticPaths() { return alts.map((a) => ({ params: { slug: a.slug }, props: { a } })); }
+const { a } = Astro.props;
+const isYes = (v: string) => v === "yes";
+const isNo = (v: string) => v === "no";
+const others = alts.filter((x) => x.slug !== a.slug).slice(0, 3);
+const total = rowLabels.length;
+const mine = rowLabels.filter((r) => ours[r] !== "no").length;
+const theirs = rowLabels.filter((r) => a.rows[r] !== "no").length;
+---
+<Base title={`Pathwise vs ${a.name}`} description={`${a.blurb} ${a.verdict}`}>
+  <PageHero title={`Pathwise vs ${a.name}`} lead={a.verdict} crumbs={[["Home", "/"], ["Compare", "/compare-us/"], [a.name]]}>
+    <div slot="aside" class="glass reveal rounded-2xl p-6 sm:p-8">
+      <p class="text-sm font-semibold text-sky/80">Capabilities covered, out of {total}</p>
+      <div class="mt-6 grid gap-6">
+        <div><div class="flex justify-between text-white"><b>Pathwise</b><span>{mine}</span></div><div class="mt-2 h-2.5 rounded-full bg-white/10"><div class="grow-x h-2.5 rounded-full bg-mint" style={`width:${(mine / total) * 100}%`}></div></div></div>
+        <div><div class="flex justify-between text-white"><b>{a.name}</b><span>{theirs}</span></div><div class="mt-2 h-2.5 rounded-full bg-white/10"><div class="grow-x h-2.5 rounded-full bg-sky/60" style={`width:${(theirs / total) * 100}%`}></div></div></div>
+      </div>
+      <p class="mt-6 text-sm text-sky/70">Counts include partial support. See the table for detail.</p>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="relative overflow-x-auto rounded-xl border border-line shadow-card">
+        <table class="w-full min-w-[640px] text-left">
+          <caption class="sr-only">Feature comparison</caption>
+          <thead class="bg-mist"><tr><th scope="col" class="p-4 font-semibold text-navy">Capability</th><th scope="col" class="p-4 font-bold text-blue">Pathwise</th><th scope="col" class="p-4 font-semibold text-navy">{a.name}</th></tr></thead>
+          <tbody>
+            {rowLabels.map((r) => {
+              const o = ours[r], t = a.rows[r];
+              return (
+                <tr class="border-t border-line">
+                  <th scope="row" class="p-4 font-semibold text-navy">{r}</th>
+                  {[o, t].map((v, n) => (
+                    <td class:list={["p-4", n === 0 && "bg-mist/50"]}>
+                      {isYes(v) ? <span class="inline-flex items-center gap-2 font-semibold text-green"><Icon name="check" size={18} /><span class="sr-only">Yes</span></span>
+                        : isNo(v) ? <span class="inline-flex items-center gap-2 font-semibold text-pink"><Icon name="close" size={18} /><span class="sr-only">No</span></span>
+                        : <span class="text-ink">{v}</span>}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-12 grid gap-6 md:grid-cols-2">
+        <div class="card reveal"><h2 class="text-2xl">What {a.name} does well</h2><ul class="mt-5 grid gap-3">{a.pros.map((p) => <li class="flex gap-3"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-mist text-blue"><Icon name="check" size={14} /></span>{p}</li>)}</ul></div>
+        <div class="card reveal"><h2 class="text-2xl">Where it falls short</h2><ul class="mt-5 grid gap-3">{a.cons.map((p) => <li class="flex gap-3"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-mist text-grey"><Icon name="close" size={14} /></span>{p}</li>)}</ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-mist/60 pt-16"><div class="wrap">
+    <h2 class="reveal text-3xl">More comparisons</h2>
+    <div class="mt-12 grid gap-6 sm:grid-cols-3">{others.map((o) => <a href={`/compare/${o.slug}/`} class="card card-hover reveal"><p class="text-sm font-semibold text-blue">Pathwise vs</p><p class="mt-1 text-xl font-bold text-navy font-display">{o.name}</p><p class="mt-2 text-grey">{o.blurb}</p></a>)}</div>
+  </div></section>
+  <Cta />
+</Base>

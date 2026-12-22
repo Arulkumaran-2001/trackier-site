@@ -1,0 +1,30 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import Cover from "../../components/Cover.astro";
+import LeadForm from "../../components/LeadForm.astro";
+import Icon from "../../components/Icon.astro";
+import { resources, kinds } from "../../data/resources";
+export function getStaticPaths() { return resources.filter((r) => r.kind !== "checklist").map((r) => ({ params: { slug: r.slug }, props: { r } })); }
+const { r } = Astro.props;
+const k = kinds.find((x) => x.slug === r.kind)!;
+const more = resources.filter((x) => x.slug !== r.slug && x.kind !== "checklist").slice(0, 3);
+---
+<Base title={r.title} description={r.summary}>
+  <PageHero title={r.title} lead={r.summary} crumbs={[["Home", "/"], [k.name, `/${r.kind}/`], [r.title]]}>
+    <div slot="meta">
+      <p class="font-semibold text-white">What is inside</p>
+      <ul class="mt-4 grid gap-3 text-white/90">{r.inside.map((t) => <li class="flex gap-3"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10 text-mint"><Icon name="check" size={14} /></span>{t}</li>)}</ul>
+      <p class="mt-6 text-sm text-sky/70">{r.pages} pages. Sample resource for this exercise.</p>
+    </div>
+    <div slot="aside" class="rounded-2xl bg-white p-6 shadow-pop sm:p-8">
+      <Cover seed={r.slug} class="mb-6 rounded-lg" />
+      <h2 class="text-2xl">Get your copy</h2><p class="mb-6 mt-2 text-grey">We will email you the download link.</p>
+      <LeadForm type="resource" resource={r.slug} cta={k.cta} />
+    </div>
+  </PageHero>
+  <section class="section"><div class="wrap">
+    <h2 class="reveal text-3xl">More to read</h2>
+    <div class="mt-12 grid gap-6 sm:grid-cols-3">{more.map((x) => <a href={`/resources/${x.slug}/`} class="card card-hover reveal flex flex-col overflow-hidden !p-0"><Cover seed={x.slug} /><div class="p-6"><h3 class="text-lg">{x.title}</h3></div></a>)}</div>
+  </div></section>
+</Base>

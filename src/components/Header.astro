@@ -1,0 +1,130 @@
+---
+import Logo from "./Logo.astro";
+import Icon from "./Icon.astro";
+import Search from "./Search.astro";
+import { platformNav, solutionsNav, resourcesNav, companyNav } from "../data/site";
+const path = Astro.url.pathname;
+const groups = [
+  { id: "platform", label: "Platform", links: platformNav, cols: 2 },
+  { id: "solutions", label: "Solutions", links: solutionsNav, cols: 1 },
+  { id: "why", label: "Why Pathwise", links: companyNav, cols: 1 },
+  { id: "resources", label: "Resources", links: resourcesNav, cols: 2 },
+].map((g) => ({ ...g, icons: g.links.every((l) => l.icon) }));
+---
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:shadow-pop">Skip to content</a>
+<div id="progress" class="fixed left-0 top-0 z-[60] h-[3px] w-full origin-left scale-x-0 bg-blue" aria-hidden="true"></div>
+<header id="site-header" class="sticky top-0 z-50 border-b border-line/80 bg-white/95 backdrop-blur-md">
+  <div class="wrap flex h-16 items-center gap-3 xl:h-[72px] xl:gap-6">
+    <a href="/" aria-label="Pathwise home" class="mr-auto shrink-0 xl:mr-0"><Logo /></a>
+
+    <nav class="hidden items-center gap-1 xl:flex" aria-label="Main">
+      {groups.map((g) => (
+        <div class="relative" data-menu>
+          <button type="button" class="nav-btn" aria-expanded="false" aria-controls={`menu-${g.id}`} data-menu-btn>
+            {g.label}<Icon name="chevron" size={16} class="nav-chev" />
+          </button>
+          <div id={`menu-${g.id}`} class="nav-panel" data-nav-panel>
+            <ul class:list={["nav-list", g.cols === 2 ? "grid w-[560px] grid-cols-2" : "w-[320px]"]}>
+              {g.links.map((l) => (
+                <li>
+                  <a href={l.href} class="nav-item" aria-current={path === l.href ? "page" : undefined}>
+                    {g.icons && <span class="nav-ico"><Icon name={l.icon!} size={18} /></span>}
+                    <span class="min-w-0"><span class="block font-semibold leading-snug text-navy">{l.label}</span>{l.hint && <span class="mt-0.5 block text-sm leading-snug text-grey">{l.hint}</span>}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ))}
+      <a href="/pricing/" class="nav-btn" aria-current={path === "/pricing/" ? "page" : undefined}>Pricing</a>
+    </nav>
+
+    <div class="hidden items-center gap-3 xl:ml-auto xl:flex">
+      <a href="/request-demo/" class="btn btn-primary !min-h-10 whitespace-nowrap !px-5 !py-2" data-cta="header_book_demo">Book a Demo</a>
+      <a href="/free-trial/" class="btn btn-ghost !min-h-10 whitespace-nowrap !px-5 !py-2" data-cta="header_free_trial">Free trial</a>
+    </div>
+
+    <Search />
+    <button type="button" id="menu-toggle" class="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-line text-navy hover:border-blue hover:text-blue xl:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+      <Icon name="menu" class="ico-menu" />
+      <Icon name="close" class="ico-close" />
+    </button>
+  </div>
+
+  <div id="menu-backdrop" hidden class="absolute inset-x-0 top-full h-[100dvh] bg-navy/50 xl:hidden" aria-hidden="true"></div>
+  <div id="mobile-menu" hidden class="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-white shadow-pop xl:hidden">
+    <div class="wrap py-4">
+      {groups.map((g) => (
+        <details class="group border-b border-line">
+          <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between py-3 font-semibold text-navy [&::-webkit-details-marker]:hidden">{g.label}<Icon name="chevron" size={18} class="text-grey transition-transform group-open:rotate-180" /></summary>
+          <ul class="grid gap-0.5 pb-3">
+            {g.links.map((l) => <li><a href={l.href} class="flex min-h-11 items-center rounded-lg px-3 text-navy hover:bg-mist" aria-current={path === l.href ? "page" : undefined}>{l.label}</a></li>)}
+          </ul>
+        </details>
+      ))}
+      <a href="/pricing/" class="flex min-h-12 items-center border-b border-line font-semibold text-navy" aria-current={path === "/pricing/" ? "page" : undefined}>Pricing</a>
+      <div class="grid gap-3 pb-2 pt-5 min-[480px]:grid-cols-2">
+        <a href="/request-demo/" class="btn btn-primary">Book a Demo</a>
+        <a href="/free-trial/" class="btn btn-ghost">Free trial</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style is:global>
+  #menu-toggle[aria-expanded="false"] .ico-close, #menu-toggle[aria-expanded="true"] .ico-menu { display: none; }
+  #menu-toggle[aria-expanded="true"] { border-color: var(--color-blue); color: var(--color-blue); }
+  .nav-btn { display: inline-flex; min-height: 2.5rem; align-items: center; gap: .375rem; white-space: nowrap; border-radius: 8px; padding: 0 .875rem; font-weight: 600; color: var(--color-navy); transition: color .15s, background-color .15s; }
+  .nav-btn:hover, .nav-btn[aria-expanded="true"] { color: var(--color-blue); background: var(--color-mist); }
+  .nav-btn[aria-current="page"] { color: var(--color-blue); }
+  .nav-chev { transition: transform .15s; }
+  .nav-btn[aria-expanded="true"] .nav-chev { transform: rotate(180deg); }
+  .nav-panel { position: absolute; left: 0; top: 100%; z-index: 20; padding-top: 8px; visibility: hidden; opacity: 0; transition: opacity .15s, visibility .15s; }
+  [data-menu][data-open] .nav-panel { visibility: visible; opacity: 1; }
+  .nav-list { max-height: calc(100dvh - 5.5rem); overflow-y: auto; margin: 0; padding: 8px; list-style: none; background: #fff; border: 1px solid var(--color-line); border-radius: 16px; box-shadow: var(--shadow-pop); }
+  .nav-item { display: flex; align-items: center; gap: .75rem; min-height: 2.75rem; border-radius: 8px; padding: .625rem .75rem; transition: background-color .15s; }
+  .nav-item:hover { background: var(--color-mist); }
+  .nav-item[aria-current="page"] .block:first-child { color: var(--color-blue); }
+  .nav-ico { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; flex-shrink: 0; border-radius: 8px; background: var(--color-mist); color: var(--color-blue); }
+  .nav-item:hover .nav-ico { background: #fff; }
+</style>
+
+<script>
+  const html = document.documentElement;
+  const btn = document.getElementById("menu-toggle")!;
+  const menu = document.getElementById("mobile-menu")!, backdrop = document.getElementById("menu-backdrop")!;
+  const setMobile = (open: boolean) => {
+    menu.hidden = !open; backdrop.hidden = !open; btn.setAttribute("aria-expanded", String(open)); btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    open ? (html.dataset.menu = "open") : delete html.dataset.menu;
+  };
+  btn.addEventListener("click", () => setMobile(menu.hidden === true));
+  backdrop.addEventListener("click", () => setMobile(false));
+  const stop = (e: Event) => { if (!menu.hidden && !menu.contains(e.target as Node)) e.preventDefault(); };
+  document.addEventListener("wheel", stop, { passive: false });
+  document.addEventListener("touchmove", stop, { passive: false });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { setMobile(false); btn.focus(); } });
+  menu.addEventListener("click", (e) => { if ((e.target as HTMLElement).closest("a")) setMobile(false); });
+  matchMedia("(min-width: 1280px)").addEventListener("change", (e) => { if (e.matches) setMobile(false); });
+
+  /* desktop disclosure menus: hover, click, keyboard */
+  const menus = [...document.querySelectorAll<HTMLElement>("[data-menu]")];
+  const setOpen = (m: HTMLElement, v: boolean) => { m.toggleAttribute("data-open", v); m.querySelector("[data-menu-btn]")!.setAttribute("aria-expanded", String(v)); };
+  const closeAll = (except?: HTMLElement) => menus.forEach((m) => m !== except && setOpen(m, false));
+  menus.forEach((m) => {
+    const b = m.querySelector<HTMLButtonElement>("[data-menu-btn]")!;
+    let t = 0;
+    m.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return; clearTimeout(t); closeAll(m); setOpen(m, true); });
+    m.addEventListener("pointerleave", (e) => { if (e.pointerType !== "mouse") return; t = window.setTimeout(() => setOpen(m, false), 140); });
+    b.addEventListener("click", () => { const v = !m.hasAttribute("data-open"); closeAll(m); setOpen(m, v); });
+    b.addEventListener("keydown", (e) => { if (e.key === "ArrowDown") { e.preventDefault(); setOpen(m, true); m.querySelector<HTMLElement>("[data-nav-panel] a")?.focus(); } });
+    m.addEventListener("focusout", (e) => { if (!m.contains(e.relatedTarget as Node)) setOpen(m, false); });
+    m.addEventListener("keydown", (e) => {
+      const links = [...m.querySelectorAll<HTMLElement>("[data-nav-panel] a")], i = links.indexOf(document.activeElement as HTMLElement);
+      if (e.key === "Escape") { setOpen(m, false); b.focus(); }
+      else if (i >= 0 && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); links[(i + (e.key === "ArrowDown" ? 1 : links.length - 1)) % links.length].focus(); }
+    });
+  });
+  document.addEventListener("pointerdown", (e) => { if (!(e.target as HTMLElement).closest("[data-menu]")) closeAll(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { setMobile(false); btn.focus(); } });
+</script>

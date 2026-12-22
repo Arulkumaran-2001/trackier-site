@@ -1,0 +1,32 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import LeadForm from "../components/LeadForm.astro";
+import Faq from "../components/Faq.astro";
+import Icon from "../components/Icon.astro";
+const steps = [["Create your account", "Name, work email and company. No card."], ["Add a campaign", "Drop in the tracking link and send a test conversion."], ["Invite partners", "Bring your team and partners in during the trial."]];
+const faq = [
+  { q: "Is a card required?", a: "No. Start free and add billing only if you decide to continue." },
+  { q: "What happens after 30 days?", a: "Your data stays. Choose a plan, or export your reports and stop." },
+  { q: "How do I get set up?", a: "Add your first campaign, drop in the tracking link and send a test conversion. Most teams do it in an afternoon." },
+  { q: "Can I invite my team?", a: "Yes. Invite teammates and partners during the trial." },
+  { q: "Is support included?", a: "Yes. Chat and email support are available for the whole trial." },
+];
+---
+<Base title="Start your free trial" description="Track your first 10,000 conversions free for 30 days. No card needed.">
+  <PageHero title="Make data-driven decisions with powerful partner tracking" lead="Track your first 10,000 conversions free. No card, no commitment." crumbs={[["Home", "/"], ["Free trial"]]}>
+    <ul slot="meta" class="grid gap-4 text-white/90 sm:grid-cols-2">
+      {["Real-time reporting", "Fraud protection", "Unlimited partners", "700+ integrations", "Smart links", "Automated payouts"].map((t) => <li class="flex gap-3"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10 text-mint"><Icon name="check" size={14} /></span>{t}</li>)}
+    </ul>
+    <div slot="aside" class="rounded-2xl bg-white p-6 shadow-pop sm:p-8">
+      <h2 class="text-2xl">Create your trial</h2>
+      <p class="mb-6 mt-2 text-grey">Set up takes about two minutes.</p>
+      <LeadForm type="trial" cta="Start my free trial" />
+    </div>
+  </PageHero>
+  <section class="section"><div class="wrap">
+    <div class="reveal max-w-2xl"><span class="eyebrow">Getting started</span><h2 class="mt-4">Up and running in an afternoon</h2></div>
+    <ol class="mt-12 grid gap-6 md:grid-cols-3">{steps.map(([t, d], i) => <li class="card reveal"><span class="grid h-10 w-10 place-items-center rounded-lg bg-navy font-bold text-mint">{i + 1}</span><h3 class="mt-5 text-lg">{t}</h3><p class="mt-2 text-grey">{d}</p></li>)}</ol>
+  </div></section>
+  <Faq items={faq} title="Trial questions" />
+</Base>

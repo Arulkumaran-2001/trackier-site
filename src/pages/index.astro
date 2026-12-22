@@ -1,0 +1,223 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import Mock from "../components/Mock.astro";
+import Faq from "../components/Faq.astro";
+import Cta from "../components/Cta.astro";
+import { products } from "../data/products";
+import { solutions } from "../data/solutions";
+import { stats, testimonials, homeFaq } from "../data/site";
+const brands = ["Northline", "Meridian", "Skybridge", "Paylane", "Orbit Media", "Taskwise", "Lumora", "Kestrel", "Fernhill", "Quantix", "Brightpath", "Volta"];
+const mono = (n: string) => n.slice(0, 2).toUpperCase();
+const moreTestimonials = [...testimonials, { quote: "Onboarding a new partner went from a week of emails to an afternoon.", role: "Partnerships Manager", org: "Travel marketplace (sample)" }, { quote: "One report finally matched our finance numbers, so the payout arguments stopped.", role: "Finance Lead", org: "E-commerce group (sample)" }];
+const bentoLogos = ["St", "Ca", "Ma", "Em", "We", "Pr", "Wa", "Au"];
+---
+<Base title="Partner Marketing Platform for Performance-Driven Growth | Pathwise" description="Track every click and conversion, manage partners, automate payouts and block fraud from one partner marketing platform.">
+  <!-- HERO -->
+  <section class="dark relative isolate overflow-hidden mesh-hero">
+    <canvas data-hero-canvas class="absolute inset-0 -z-10 h-full w-full opacity-70" aria-hidden="true"></canvas>
+    <div class="wrap grid items-center gap-8 py-14 sm:py-20 lg:grid-cols-[0.85fr_1.15fr] lg:gap-10 lg:py-28">
+      <div>
+        <a href="/product-updates/" class="glass inline-flex max-w-full items-center gap-2 rounded-full py-1.5 pl-2 pr-4 text-sm font-semibold text-sky transition hover:border-mint/60" data-cta="hero_badge">
+          <span class="rounded-full bg-mint px-2.5 py-0.5 text-xs font-extrabold text-deep">New</span><span class="truncate">Per-partner fraud thresholds</span><Icon name="arrow" size={16} />
+        </a>
+        <h1 class="mt-5 !text-[clamp(2rem,4vw,3.25rem)] !leading-[1.08] !text-white">One platform for every <span class="text-grad">partner</span>, click and payout</h1>
+        <p class="mt-4 max-w-xl text-base text-white/80 sm:text-lg">Track performance in real time, stop invalid traffic as it happens and pay partners accurately. Built for brands, networks and agencies that grow through partnerships.</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="/request-demo/" class="btn btn-accent" data-cta="hero_book_demo">Book a Demo <Icon name="arrow" size={18} /></a>
+          <a href="/free-trial/" class="btn btn-ghost-dark" data-cta="hero_free_trial">Start free trial</a>
+        </div>
+        <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-sky/80">
+          {["No card needed", "First 10,000 conversions free", "700+ integrations"].map((t) => <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-mint" />{t}</li>)}
+        </ul>
+      </div>
+
+      <!-- live dashboard -->
+      <div data-live class="relative mx-auto w-full max-w-2xl lg:ml-auto lg:mr-0 lg:max-w-none">
+        <div class="glass ring-glow rounded-2xl p-2.5">
+          <div class="flex overflow-hidden rounded-xl bg-white text-left">
+            <aside class="hidden w-14 shrink-0 flex-col items-center gap-2 border-r border-line bg-mist/70 py-4 min-[1100px]:flex" aria-hidden="true">
+              <span class="mb-2 grid h-9 w-9 place-items-center rounded-lg bg-navy text-mint"><Icon name="chart" size={18} /></span>
+              {["layers", "shield", "wallet", "link"].map((n) => <span class="grid h-9 w-9 place-items-center rounded-lg text-grey"><Icon name={n} size={18} /></span>)}
+            </aside>
+            <div class="min-w-0 flex-1 p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div><p class="flex items-center gap-2 text-sm font-bold text-navy"><span class="live-dot"></span>Live overview</p><p class="mt-0.5 text-xs text-grey">Summer sale and 5 more campaigns</p></div>
+                <div class="flex rounded-lg border border-line p-0.5 text-xs font-semibold" aria-hidden="true"><span class="rounded-md bg-navy px-2.5 py-1 text-white">24h</span><span class="px-2.5 py-1 text-grey">7d</span><span class="px-2.5 py-1 text-grey">30d</span></div>
+              </div>
+              <div class="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+                <div class="min-w-0 rounded-lg border border-line p-3"><p class="truncate text-xs text-grey">Clicks</p><p class="text-base font-bold tabular-nums text-navy min-[1100px]:text-lg" data-k="clicks">184,200</p><p class="text-xs font-semibold text-green">+8.2%</p></div>
+                <div class="min-w-0 rounded-lg border border-line p-3"><p class="truncate text-xs text-grey">Conversions</p><p class="text-base font-bold tabular-nums text-navy min-[1100px]:text-lg" data-k="conv">9,430</p><p class="text-xs font-semibold text-green">+5.1%</p></div>
+                <div class="min-w-0 rounded-lg border border-pink/30 bg-pink/5 p-3"><p class="truncate text-xs text-pink">Blocked</p><p class="text-base font-bold tabular-nums text-pink min-[1100px]:text-lg" data-k="blocked">2,418</p><p class="text-xs font-semibold text-pink">-12.4%</p></div>
+              </div>
+              <div class="mt-3 grid gap-3 md:grid-cols-[1.35fr_1fr]">
+                <div class="min-w-0 rounded-lg border border-line p-3">
+                <div class="flex items-center justify-between text-xs"><span class="font-semibold text-navy">Clicks per hour</span><span class="flex items-center gap-1.5 text-grey"><i class="h-2 w-2 rounded-full bg-blue"></i>Today</span></div>
+                <svg viewBox="0 0 400 130" class="mt-2 h-24 w-full" preserveAspectRatio="none" aria-hidden="true">
+                  <g stroke="#d9e6e1" stroke-width="1" vector-effect="non-scaling-stroke">{[10, 45, 80, 115].map((y) => <line x1="0" x2="400" y1={y} y2={y} vector-effect="non-scaling-stroke" />)}</g>
+                  <path data-area fill="#0b7a6a" fill-opacity=".12" />
+                  <path data-spark fill="none" stroke="#0b7a6a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+                </svg>
+                <div class="mt-1 flex justify-between text-[0.7rem] text-grey" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>Now</span></div>
+              </div>
+                <div class="min-w-0 rounded-lg border border-line p-3"><p class="mb-2 text-xs font-semibold text-navy">Latest events</p><ul data-feed class="grid gap-1.5 text-sm" aria-label="Live events"></ul></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- partners marquee -->
+  <section class="border-b border-line bg-white py-10" aria-label="Teams using the platform">
+    <p class="wrap mb-6 text-center text-sm font-semibold uppercase tracking-widest text-grey">Trusted by growth teams worldwide (sample names)</p>
+    <div class="overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
+      <div class="marquee">
+        {[...brands, ...brands].map((b, i) => <span class="flex shrink-0 items-center gap-3 text-xl font-extrabold text-ink/55" aria-hidden={i >= brands.length}><span class="grid h-10 w-10 place-items-center rounded-lg bg-mist text-sm text-blue">{mono(b)}</span>{b}</span>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- numbers -->
+  <section class="section">
+    <div class="wrap">
+      <div class="reveal mx-auto max-w-3xl text-center"><span class="eyebrow">Why teams switch</span><h2 class="mt-4">Everything partner marketing needs, in one place</h2></div>
+      <div class="mt-12 grid grid-cols-2 gap-6 lg:grid-cols-4">
+        {[["700", "+", "ready integrations"], ["2000", "+", "companies on the platform"], ["20", "+", "countries"], ["99.9", "%", "uptime target"]].map(([n, s, l]) => (
+          <div class="reveal min-w-0 rounded-xl border border-line bg-white p-4 text-center shadow-card sm:p-6"><p class="text-2xl font-extrabold text-navy min-[400px]:text-3xl sm:text-5xl"><span data-count={n} data-suffix={s} data-dec={n.includes(".") ? 1 : 0}>{n}{s}</span></p><p class="mt-2 text-sm text-grey sm:text-base">{l}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- platform tour -->
+  <section id="platform" class="section bg-mist/60" data-tour>
+    <div class="wrap">
+      <div class="reveal max-w-3xl"><span class="eyebrow">The platform</span><h2 class="mt-4">Five modules. One source of truth.</h2><p class="mt-4 text-grey">Scroll through each module and watch it come to life.</p></div>
+      <div class="mt-12 grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+        <ol class="grid gap-6 lg:gap-0">
+          {products.map((p, i) => (
+            <li data-step class="rounded-2xl border border-line bg-white p-6 shadow-card lg:flex lg:min-h-[62vh] lg:flex-col lg:justify-center lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+              <span class="grid h-12 w-12 place-items-center rounded-lg bg-blue text-white"><Icon name={p.icon} /></span>
+              <h3 class="mt-5 text-3xl">{p.name}</h3><p class="mt-3 max-w-md text-grey">{p.lead}</p>
+              <ul class="mt-5 grid gap-2.5">{p.blocks[0].bullets.map((b) => <li class="flex gap-3"><Icon name="check" size={18} class="mt-1 shrink-0 text-green" />{b}</li>)}</ul>
+              <a href={`/${p.slug}/`} class="mt-6 inline-flex w-fit items-center gap-2 font-bold text-blue" data-cta={`tour_${p.slug}`}>Explore {p.name} <Icon name="arrow" size={18} /></a>
+              <div class="mt-6 lg:hidden"><Mock kind={p.blocks[0].mock} /></div>
+            </li>
+          ))}
+        </ol>
+        <div class="relative hidden lg:block">
+          <div class="sticky top-28">
+            <div class="relative h-[460px]">
+              {products.map((p) => <div data-panel class="step-panel"><Mock kind={p.blocks[0].mock} class="h-full ring-glow" /></div>)}
+            </div>
+            <div class="mt-6 flex justify-center gap-2" role="group" aria-label="Choose a module">{products.map((p) => <button data-dot type="button" class="grid h-6 w-10 place-items-center" aria-label={p.name}><span class="block h-1.5 w-8 rounded-full bg-line transition-colors"></span></button>)}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- bento -->
+  <section class="section">
+    <div class="wrap">
+      <div class="reveal max-w-3xl"><span class="eyebrow">Built to scale</span><h2 class="mt-4">Powerful where it matters</h2></div>
+      <div class="mt-12 grid gap-6 lg:grid-cols-6">
+        <div class="tile tile-dark reveal lg:col-span-3">
+          <div class="flex h-full flex-col items-center gap-6 sm:flex-row sm:justify-between">
+            <div><h3 class="text-2xl">700+ integrations</h3><p class="mt-2 max-w-sm">Stores, ad networks, CRMs and payments connect by plugin, postback or API.</p>
+              <a href="/partner-ecosystem/" class="mt-5 inline-flex min-h-10 items-center gap-2 font-semibold text-mint hover:text-white">Browse integrations <Icon name="arrow" size={16} /></a></div>
+            <div class="relative h-44 w-44 shrink-0" aria-hidden="true">
+              <div class="orbit absolute inset-0 rounded-full border border-white/15">
+                {bentoLogos.slice(0, 4).map((l, i) => <span class="absolute grid h-9 w-9 place-items-center rounded-lg bg-white/10 text-xs font-bold text-white" style={`left:calc(50% - 1.125rem + ${[0, 50, 0, -50][i]}%);top:calc(50% - 1.125rem + ${[-50, 0, 50, 0][i]}%)`}>{l}</span>)}
+              </div>
+              <div class="orbit-rev absolute inset-7 rounded-full border border-white/10">
+                {bentoLogos.slice(4).map((l, i) => <span class="absolute grid h-8 w-8 place-items-center rounded-lg bg-mint/20 text-[0.7rem] font-bold text-mint" style={`left:calc(50% - 1rem + ${[0, 50, 0, -50][i]}%);top:calc(50% - 1rem + ${[-50, 0, 50, 0][i]}%)`}>{l}</span>)}
+              </div>
+              <span class="absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-lg bg-mint text-deep"><Icon name="link" size={22} /></span>
+            </div>
+          </div>
+        </div>
+        <div class="tile reveal lg:col-span-3">
+          <h3 class="text-2xl">Multi-touch attribution</h3><p class="mt-2 max-w-sm text-grey">Share credit across the whole partner journey, not just the last click.</p>
+          <div class="mt-8 grid gap-3" aria-hidden="true">
+            {[["Content site", 78, "bg-blue"], ["Creator video", 56, "bg-mint"], ["Coupon site", 92, "bg-navy"], ["Email partner", 38, "bg-grey"]].map(([n, w, c]) => <div><div class="mb-1 flex justify-between text-sm"><span class="font-semibold text-navy">{n}</span><span class="text-grey">{w}% credit</span></div><div class="h-3 rounded-full bg-mist"><div class:list={["grow-x h-3 rounded-full", c]} style={`width:${w}%`}></div></div></div>)}
+          </div>
+        </div>
+        <div class="tile reveal lg:col-span-2">
+          <h3 class="text-2xl">Smart links</h3><p class="mt-2 text-grey">One link, the right destination for every visitor.</p>
+          <svg viewBox="0 0 240 130" class="mt-6 w-full" aria-hidden="true"><path d="M20 65 H90" stroke="#0f8f7d" stroke-width="3" fill="none" /><circle cx="20" cy="65" r="8" fill="#0b1b26" /><path d="M90 65 C130 65 130 25 190 25 M90 65 H190 M90 65 C130 65 130 105 190 105" stroke="#0f8f7d" stroke-width="3" fill="none" stroke-dasharray="6 6" class="draw" style="animation-duration:3s" /><rect x="186" y="12" width="40" height="26" rx="8" fill="#eef8f5" stroke="#0f8f7d" /><rect x="186" y="52" width="40" height="26" rx="8" fill="#eef8f5" stroke="#0f8f7d" /><rect x="186" y="92" width="40" height="26" rx="8" fill="#eef8f5" stroke="#0f8f7d" /></svg>
+        </div>
+        <div class="tile reveal lg:col-span-2">
+          <h3 class="text-2xl">Automated payouts</h3><p class="mt-2 text-grey">Rules, approvals and statements without spreadsheets.</p>
+          <div class="mt-6 rounded-xl bg-mist p-4" aria-hidden="true"><div class="flex items-center justify-between text-sm"><span class="text-grey">Invoice #1042</span><span class="rounded-full bg-green/10 px-2.5 py-0.5 font-bold text-green">Approved</span></div><p class="mt-2 text-3xl font-extrabold text-navy">$6,840</p><div class="mt-3 h-2 rounded-full bg-white"><div class="grow-x h-2 rounded-full bg-green" style="width:82%"></div></div></div>
+        </div>
+        <div class="tile reveal lg:col-span-2">
+          <h3 class="text-2xl">First-party tracking</h3><p class="mt-2 text-grey">Server-side and cookie-less, so your data stays yours.</p>
+          <div class="mt-6 flex items-center gap-3" aria-hidden="true">{["Click", "Postback", "Report"].map((s, i) => <><span class="grid h-12 flex-1 place-items-center rounded-lg bg-mist text-sm font-bold text-navy">{s}</span>{i < 2 && <Icon name="arrow" class="shrink-0 text-blue" />}</>)}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- fraud simulator -->
+  <section class="dark relative overflow-hidden mesh section" data-sim>
+    <div class="wrap relative grid items-start gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+      <div>
+        <span class="eyebrow eyebrow-dark">Try it yourself</span>
+        <h2 class="mt-4 !text-white">See protection work, live</h2>
+        <p class="mt-4 max-w-lg text-sky/85">A simulated traffic stream. Switch rules on and off and watch how much budget leaks through.</p>
+        <fieldset class="mt-8 grid gap-3">
+          <legend class="sr-only">Fraud rules</legend>
+          {[["bot", "Block bot traffic", true], ["proxy", "Block proxies and VPNs", true], ["dup", "Block duplicate conversions", false], ["device", "Validate device IDs", false]].map(([k, l, on]) => (
+            <label class="glass flex cursor-pointer items-center justify-between gap-4 rounded-xl px-5 py-4 font-semibold text-white"><span>{l}</span><span class="relative inline-block h-7 w-12 shrink-0"><input type="checkbox" data-rule={k} checked={on as boolean} class="peer sr-only" /><span class="absolute inset-0 rounded-full bg-white/20 transition peer-checked:bg-mint peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white"></span><span class="absolute left-1 top-1 h-5 w-5 rounded-full bg-white transition peer-checked:translate-x-5"></span></span></label>
+          ))}
+        </fieldset>
+      </div>
+      <div class="glass ring-glow rounded-2xl p-5 sm:p-6">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[["clean", "Real visitors", "text-white"], ["blocked", "Blocked", "text-mint"], ["saved", "Budget saved", "text-mint"], ["leaked", "Budget leaked", "text-yellow"]].map(([k, l, c]) => <div class="min-w-0 rounded-xl bg-white/5 p-3"><p class="truncate text-xs text-sky/70">{l}</p><p class:list={["truncate text-xl font-extrabold sm:text-2xl", c]} data-s={k}>0</p></div>)}
+        </div>
+        <div class="mt-4 h-2.5 overflow-hidden rounded-full bg-pink/50" aria-hidden="true"><div data-s="bar" class="h-full rounded-full bg-mint transition-[width] duration-500" style="width:0%"></div></div>
+        <p class="mt-1.5 text-xs text-sky/60">Share of invalid traffic stopped</p>
+        <ul data-sim-list class="mt-4 grid gap-2" aria-live="off" aria-label="Simulated traffic"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- industries -->
+  <section class="section">
+    <div class="wrap">
+      <div class="reveal mx-auto max-w-3xl text-center"><span class="eyebrow">Solutions</span><h2 class="mt-4">Built for the way your industry grows</h2></div>
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {solutions.map((s, i) => (
+          <a href={`/${s.slug}/`} class="tile reveal group flex flex-col" style={`transition-delay:${(i % 3) * 70}ms`} data-cta={`home_solution_${s.slug}`}>
+            <div class="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-mist"></div>
+            <span class="relative grid h-14 w-14 place-items-center rounded-lg bg-navy text-mint"><Icon name={s.icon} size={26} /></span>
+            <h3 class="relative mt-6 text-2xl">{s.name}</h3><p class="relative mt-3 flex-1 text-grey">{s.short}</p>
+            <span class="relative mt-6 inline-flex items-center gap-2 font-bold text-blue">Learn more <Icon name="arrow" size={18} class="transition" /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- testimonials -->
+  <section class="section bg-mist/60" data-carousel>
+    <div class="wrap">
+      <div class="flex flex-wrap items-end justify-between gap-6"><div class="reveal max-w-2xl"><span class="eyebrow">Customers</span><h2 class="mt-4">What partnership teams tell us</h2></div>
+        <div class="flex gap-3"><button data-prev type="button" class="grid h-12 w-12 place-items-center rounded-full border border-line bg-white hover:border-blue" aria-label="Previous"><Icon name="arrow" /></button><button data-next type="button" class="grid h-12 w-12 place-items-center rounded-full border border-line bg-white hover:border-blue" aria-label="Next"><Icon name="arrow" /></button></div></div>
+      <div data-row class="snap-row mt-10 pb-4" tabindex="0" aria-label="Testimonials">
+        {moreTestimonials.map((t) => (
+          <figure class="card flex flex-col"><svg width="32" height="24" viewBox="0 0 32 24" class="text-blue" aria-hidden="true"><path fill="currentColor" d="M0 24V13C0 5 4 1 12 0v5C8.500 5.800 7 7.600 7 10h5v14H0Zm18 0V13c0-8 4-12 12-13v5c-3.500.8-5 2.600-5 5h5v14H18Z" /></svg>
+            <blockquote class="mt-5 flex-1 text-lg text-navy">{t.quote}</blockquote>
+            <figcaption class="mt-6 flex items-center gap-3 border-t border-line pt-4"><span class="grid h-11 w-11 place-items-center rounded-full bg-navy font-bold text-mint" aria-hidden="true">{t.role[0]}</span><span><b class="block text-navy">{t.role}</b><span class="text-sm text-grey">{t.org}</span></span></figcaption></figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Faq items={homeFaq} />
+  <Cta />
+</Base>

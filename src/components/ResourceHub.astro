@@ -1,0 +1,24 @@
+---
+import PageHero from "./PageHero.astro";
+import Cover from "./Cover.astro";
+import Cta from "./Cta.astro";
+import { resources, kinds, type Kind } from "../data/resources";
+const { kind } = Astro.props as { kind: Kind };
+const k = kinds.find((x) => x.slug === kind)!;
+const list = resources.filter((r) => r.kind === kind);
+---
+<PageHero eyebrow={k.name} title={k.h1} lead={k.lead} />
+<section class="section"><div class="wrap">
+  <nav class="mb-12 flex flex-wrap gap-2" aria-label="Resource types">
+    {kinds.map((x) => <a href={`/${x.slug}/`} aria-current={x.slug === kind ? "page" : undefined} class="chip">{x.name}</a>)}
+  </nav>
+  <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    {list.map((r) => (
+      <a href={r.kind === "checklist" ? `/checklist/#${r.slug}` : `/resources/${r.slug}/`} class="card card-hover reveal flex flex-col overflow-hidden !p-0">
+        <Cover seed={r.slug} />
+        <div class="flex flex-1 flex-col p-6"><h3>{r.title}</h3><p class="mt-3 flex-1 text-grey">{r.summary}</p><p class="mt-5 flex items-center justify-between text-sm"><span class="font-semibold text-blue">{k.cta}</span><span class="text-grey">{r.kind === "checklist" ? "Interactive" : `${r.pages} pages`}</span></p></div>
+      </a>
+    ))}
+  </div>
+</div></section>
+<Cta />

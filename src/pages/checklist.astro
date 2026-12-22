@@ -1,0 +1,52 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Cta from "../components/Cta.astro";
+import { resources, checklists } from "../data/resources";
+const lists = resources.filter((r) => r.kind === "checklist");
+---
+<Base title="Checklists: launch, tracking and fraud controls" description="Interactive checklists for launching and auditing a partner programme. Progress is saved in your browser.">
+  <PageHero eyebrow="Checklists" title="Check it off as you go" lead="Three working checklists. Tick an item and your progress is remembered on this device. Nothing is sent anywhere." />
+  <section class="section"><div class="wrap max-w-4xl">
+    <div class="mb-10 flex flex-wrap gap-2" role="tablist" aria-label="Checklists">{lists.map((l, i) => <button type="button" role="tab" data-list={l.slug} aria-selected={i === 0} class="rounded-full border border-line px-4 py-2 text-sm font-semibold text-navy transition aria-selected:border-blue aria-selected:bg-blue aria-selected:text-white">{l.title}</button>)}</div>
+    {lists.map((l, i) => (
+      <div role="tabpanel" id={l.slug} data-panel={l.slug} hidden={i !== 0}>
+        <div class="mb-8"><div class="flex items-baseline justify-between"><h2 class="!text-3xl">{l.title}</h2><p class="font-bold text-blue" data-pct>0%</p></div>
+          <div class="mt-3 h-2.5 overflow-hidden rounded-full bg-line"><div class="h-full w-0 rounded-full bg-blue transition-[width]" data-bar></div></div></div>
+        <div class="grid gap-6">
+          {checklists[l.slug].map((g) => (
+            <fieldset class="card !p-6"><legend class="px-2 text-lg font-bold text-navy">{g.group}</legend>
+              <ul class="mt-2 grid gap-1">{g.items.map((it, n) => <li><label class="flex cursor-pointer items-start gap-3 rounded-lg p-2.5 hover:bg-mist"><input type="checkbox" data-item={`${l.slug}:${g.group}:${n}`} class="mt-1.5 ctl mt-0.5" /><span class="text-navy">{it}</span></label></li>)}</ul></fieldset>
+          ))}
+        </div>
+        <button type="button" data-reset={l.slug} class="btn btn-ghost mt-6 !py-2.5">Reset this list</button>
+      </div>
+    ))}
+  </div></section>
+  <Cta title="Want these running automatically?" text="Link tests, fraud rules and payouts can run on their own." />
+  <script>
+    import { track } from "../scripts/martech";
+    const KEY = "pw_checklists_v1";
+    const store: Record<string, boolean> = (() => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } })();
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* ignore */ } };
+    const panels = [...document.querySelectorAll<HTMLElement>("[data-panel]")], tabs = [...document.querySelectorAll<HTMLButtonElement>("[data-list]")];
+    const show = (id: string) => { panels.forEach((p) => (p.hidden = p.dataset.panel !== id)); tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.list === id))); };
+    tabs.forEach((t) => t.addEventListener("click", () => { show(t.dataset.list!); history.replaceState(null, "", "#" + t.dataset.list); }));
+    const hash = location.hash.slice(1); if (panels.some((p) => p.dataset.panel === hash)) show(hash);
+    function progress(p: HTMLElement) {
+      const boxes = [...p.querySelectorAll<HTMLInputElement>("[data-item]")], done = boxes.filter((b) => b.checked).length, pct = Math.round((done / boxes.length) * 100);
+      p.querySelector<HTMLElement>("[data-pct]")!.textContent = `${pct}% (${done}/${boxes.length})`; p.querySelector<HTMLElement>("[data-bar]")!.style.width = pct + "%"; return pct;
+    }
+    panels.forEach((p) => {
+      p.querySelectorAll<HTMLInputElement>("[data-item]").forEach((b) => {
+        b.checked = !!store[b.dataset.item!];
+        b.addEventListener("change", () => { store[b.dataset.item!] = b.checked; save(); if (progress(p) === 100) track("checklist_complete", { list: p.dataset.panel }); });
+      });
+      progress(p);
+    });
+    document.querySelectorAll<HTMLButtonElement>("[data-reset]").forEach((r) => r.addEventListener("click", () => {
+      const p = document.querySelector<HTMLElement>(`[data-panel=${r.dataset.reset}]`)!;
+      p.querySelectorAll<HTMLInputElement>("[data-item]").forEach((b) => { b.checked = false; delete store[b.dataset.item!]; }); save(); progress(p);
+    }));
+  </script>
+</Base>

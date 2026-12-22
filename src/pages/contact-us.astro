@@ -1,0 +1,30 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import LeadForm from "../components/LeadForm.astro";
+import Faq from "../components/Faq.astro";
+import Icon from "../components/Icon.astro";
+import { offices } from "../data/site";
+const channels = [["Talk to sales", "See the platform on your own use case.", "/request-demo/", "Book a Demo", "users"], ["Get support", "Questions about a live account or setup.", "#form", "Send a message", "shield"], ["Press and partners", "Data, spokespeople and partnership ideas.", "/newsroom/", "Visit the newsroom", "globe"]] as const;
+const faq = [
+  { q: "How fast will I hear back?", a: "Within one working day, Monday to Friday." },
+  { q: "Can I talk to someone before signing up?", a: "Yes. Book a demo and a product specialist will walk through your use case." },
+  { q: "Where should I send a security questionnaire?", a: "Use the form below and mention the questionnaire. The trust center lists our controls and subprocessors." },
+];
+---
+<Base title="Contact us" description="Questions about the platform, pricing or partnerships? Send us a message and we will get back to you.">
+  <PageHero eyebrow="Contact" title="We will get back to you" lead="Tell us what you are working on. A person reads every message." />
+  <section class="section pb-0"><div class="wrap grid gap-6 md:grid-cols-3">
+    {channels.map(([t, d, h, c, i]) => <a href={h} class="card card-hover reveal flex flex-col"><span class="icon-box"><Icon name={i} /></span><h2 class="mt-5 !text-xl">{t}</h2><p class="mt-2 flex-1 text-grey">{d}</p><span class="mt-5 inline-flex items-center gap-2 font-semibold text-blue">{c} <Icon name="arrow" size={18} /></span></a>)}
+  </div></section>
+  <section id="form" class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
+      <div class="card reveal"><h2 class="text-2xl">Send a message</h2><p class="mb-6 mt-2 text-grey">We reply within one working day.</p><LeadForm type="contact" cta="Send message" message /></div>
+      <div class="grid content-start gap-6">
+        {offices.map((o) => <div class="card reveal flex items-start gap-4"><span class="icon-box"><Icon name="pin" /></span><div><h3 class="text-lg">{o.title}</h3><p class="text-grey">{o.place}</p></div></div>)}
+        <div class="card reveal flex items-start gap-4"><span class="icon-box"><Icon name="clock" /></span><div><h3 class="text-lg">Response time</h3><p class="text-grey">Within one working day, Monday to Friday.</p></div></div>
+      </div>
+    </div>
+  </section>
+  <Faq items={faq} title="Before you write" />
+</Base>

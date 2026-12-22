@@ -1,0 +1,7 @@
+---
+const { dark = false } = Astro.props as { dark?: boolean };
+---
+<span class:list={["inline-flex items-center gap-2.5 font-extrabold tracking-[0.04em] text-[1.3rem]", dark ? "text-white" : "text-navy"]} aria-label="Pathwise">
+  <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill={dark ? "#ffffff" : "#0b1b26"} /><path d="M14 44c8 0 8-24 18-24s10 24 18 24" fill="none" stroke={dark ? "#0b1b26" : "#c9f1e7"} stroke-width="6" stroke-linecap="round" /><circle cx="32" cy="20" r="5" fill="#0f8f7d" /></svg>
+  Pathwise
+</span>

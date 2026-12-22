@@ -1,0 +1,57 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Cta from "../components/Cta.astro";
+import Icon from "../components/Icon.astro";
+import { integrations, integrationCategories } from "../data/integrations";
+const mono = (n: string) => n.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+const tones = ["bg-mist text-blue", "bg-mist text-blue", "bg-mist text-blue", "bg-mist text-blue"];
+---
+<Base title="Partner ecosystem: integrations for every stage" description="Connect stores, ad networks, CRMs, analytics and payment tools by plugin, postback, webhook or API.">
+  <PageHero eyebrow="Integrations" title="Where seamless integrations fuel partner marketing" lead="Connect the tools you already use by plugin, postback, webhook or API. Search the directory below." />
+  <section class="section pb-0">
+    <div class="wrap">
+      <div class="reveal max-w-2xl"><span class="eyebrow">How it connects</span><h2 class="mt-4">Four ways to plug in</h2></div>
+      <ol class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {[["Plugin", "Install a store or CMS plugin and start tracking in minutes.", "layers"], ["Postback", "Send server-to-server events from ad networks and apps.", "link"], ["Webhook", "Push events to your CRM, chat or data warehouse.", "bolt"], ["API", "Read and write everything the dashboard can do.", "network"]].map(([t, d, i]) => <li class="card reveal"><span class="icon-box"><Icon name={i} /></span><h3 class="mt-5 text-lg">{t}</h3><p class="mt-2 text-grey">{d}</p></li>)}
+      </ol>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <div class="reveal mb-10 max-w-2xl"><span class="eyebrow">Directory</span><h2 class="mt-4">Browse every integration</h2></div>
+      <div class="grid gap-4 md:grid-cols-[1fr_auto]">
+        <div><label class="sr-only" for="iq">Search integrations</label><input id="iq" type="search" class="field" placeholder="Search integrations" autocomplete="off" /></div>
+        <p id="count" class="self-center text-grey" aria-live="polite"></p>
+      </div>
+      <div class="mt-5 flex flex-wrap gap-2" role="group" aria-label="Category" id="cats">
+        {["All", ...integrationCategories].map((c, i) => <button type="button" data-icat={c} aria-pressed={i === 0} class="chip">{c}</button>)}
+      </div>
+      <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" id="grid">
+        {integrations.map((x, n) => (
+          <li data-name={`${x.name} ${x.blurb} ${x.how}`.toLowerCase()} data-cat={x.cat} class="card flex gap-4 !p-6">
+            <span class:list={["grid h-12 w-12 shrink-0 place-items-center rounded-lg font-extrabold", tones[n % 4]]} aria-hidden="true">{mono(x.name)}</span>
+            <div><h3 class="text-lg">{x.name}</h3><p class="mt-1 text-[0.95rem] text-grey">{x.blurb}</p>
+              <p class="mt-3 flex flex-wrap gap-2 text-xs font-bold"><span class="rounded-full bg-mist px-2.5 py-1 text-blue">{x.cat}</span><span class="rounded-full border border-line px-2.5 py-1 text-grey">{x.how}</span></p></div>
+          </li>
+        ))}
+      </ul>
+      <p id="empty" role="status" hidden class="mt-8 text-grey">Nothing matches. Missing one? <a href="/contact-us/" class="font-semibold text-blue underline">Ask us</a>, or use the API.</p>
+    </div>
+  </section>
+  <Cta title="Do not see your tool?" text="Anything with webhooks or an API can connect. Tell us what you use." />
+  <script>
+    const q = document.getElementById("iq") as HTMLInputElement;
+    const items = [...document.querySelectorAll<HTMLElement>("#grid li")];
+    const btns = [...document.querySelectorAll<HTMLButtonElement>("[data-icat]")];
+    let cat = "All";
+    const run = () => {
+      const v = q.value.trim().toLowerCase(); let n = 0;
+      items.forEach((li) => { const on = (cat === "All" || li.dataset.cat === cat) && (!v || li.dataset.name!.includes(v)); li.hidden = !on; if (on) n++; });
+      document.getElementById("count")!.textContent = `${n} integration${n === 1 ? "" : "s"}`;
+      document.getElementById("empty")!.hidden = n > 0;
+    };
+    btns.forEach((b) => b.addEventListener("click", () => { cat = b.dataset.icat!; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); run(); }));
+    q.addEventListener("input", run); run();
+  </script>
+</Base>

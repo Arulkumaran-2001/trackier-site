@@ -1,0 +1,38 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Cta from "../components/Cta.astro";
+import { threads } from "../data/editorial";
+const tags = ["All", ...new Set(threads.map((t) => t.tag))];
+---
+<Base title="Threads: short notes from the team" description="Short, practical threads from the people who run partner programmes: fraud, measurement, payouts and peak season (sample content).">
+  <PageHero eyebrow="Threads" title="Short notes from the team" lead="Practical threads from people who run partner programmes every day. Each one takes a minute to read. Sample threads written for this exercise." />
+  <section class="section"><div class="wrap">
+    <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter by topic">{tags.map((t, i) => <button type="button" data-t={t} aria-pressed={i === 0} class="chip">{t}</button>)}</div>
+    <ul class="grid gap-6 md:grid-cols-2">
+      {threads.map((t) => (
+        <li data-tag={t.tag} class="card reveal flex flex-col">
+          <p class="text-sm font-semibold text-blue">{t.tag} <span class="font-normal text-grey">&middot; {t.role}</span></p>
+          <h2 class="mt-2 !text-xl">{t.title}</h2>
+          <ol class="mt-5 grid gap-3 border-l-2 border-line pl-5">
+            {t.posts.slice(0, 1).map((p) => <li class="text-ink">{p}</li>)}
+          </ol>
+          <details class="group mt-3">
+            <summary class="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 font-semibold text-blue [&::-webkit-details-marker]:hidden">Read the full thread <span class="text-sm text-grey">({t.posts.length} posts)</span></summary>
+            <ol class="mt-3 grid gap-3 border-l-2 border-line pl-5">{t.posts.slice(1).map((p) => <li class="text-ink">{p}</li>)}</ol>
+          </details>
+        </li>
+      ))}
+    </ul>
+    <p id="none" role="status" hidden class="mt-6 text-grey">No threads under this topic yet.</p>
+  </div></section>
+  <Cta title="Got a question for the team?" text="Send it over. The best ones become the next thread." />
+  <script>
+    const b = [...document.querySelectorAll<HTMLButtonElement>("[data-t]")], li = [...document.querySelectorAll<HTMLElement>("li[data-tag]")], none = document.getElementById("none")!;
+    b.forEach((x) => x.addEventListener("click", () => {
+      b.forEach((y) => y.setAttribute("aria-pressed", String(y === x)));
+      li.forEach((l) => (l.hidden = x.dataset.t !== "All" && l.dataset.tag !== x.dataset.t));
+      none.hidden = li.some((l) => !l.hidden);
+    }));
+  </script>
+</Base>

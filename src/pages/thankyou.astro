@@ -1,0 +1,20 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+---
+<Base title="Thank you" noindex>
+  <section class="section">
+    <div class="wrap max-w-2xl text-center">
+      <span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-mist text-blue"><Icon name="check" size={32} /></span>
+      <h1 class="mt-8" id="ty-title">Thanks, we have your request</h1>
+      <p class="mt-5 text-grey" id="ty-text">A member of the team will reply within one working day.</p>
+      <div class="mt-9 flex flex-wrap justify-center gap-4"><a href="/" class="btn btn-primary">Back to home</a><a href="/blog/" class="btn btn-ghost">Read the blog</a></div>
+      <div class="mt-14 grid gap-4 text-left sm:grid-cols-3">{[["Explore the platform", "/campaign-management/"], ["See customer stories", "/case-studies/"], ["Browse integrations", "/partner-ecosystem/"]].map(([a, b]) => <a href={b} class="card card-hover !p-5"><span class="font-semibold text-navy">{a}</span><Icon name="arrow" size={18} class="mt-3 text-blue" /></a>)}</div>
+    </div>
+  </section>
+  <script>
+    const t = new URLSearchParams(location.search).get("type");
+    const m: Record<string, string> = { demo: "Your demo request is in. We will email you to pick a time.", trial: "Your trial is being set up. Check your inbox for the next step.", quote: "Your quote request is in. We will send it within one working day.", contact: "Your message is in. We will reply within one working day.", resource: "Thanks. Your download link is on its way to your inbox.", newsletter: "You are subscribed. Look out for the next guide." };
+    if (t && m[t]) document.getElementById("ty-text")!.textContent = m[t];
+  </script>
+</Base>

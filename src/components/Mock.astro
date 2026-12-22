@@ -1,0 +1,91 @@
+---
+// Product visuals drawn in code: no screenshots, no external images.
+import Icon from "./Icon.astro";
+const { kind = "chart", class: cls = "" } = Astro.props as { kind?: string; class?: string };
+const rows = [["Summer Sale - IN", "Live", "12,480", "4.8%", "$18.2k"], ["App Install - US", "Live", "9,214", "3.1%", "$12.7k"], ["Lead Gen - UK", "Paused", "4,032", "2.4%", "$5.1k"], ["Retargeting - AE", "Live", "7,650", "5.6%", "$9.9k"]];
+const bars = [38, 52, 44, 66, 58, 82, 74, 96, 88, 70, 92, 100];
+---
+<div class:list={["reveal overflow-hidden rounded-xl border border-line bg-white shadow-card", cls]} role="img" aria-label={`${kind} preview of the Pathwise dashboard`}>
+  <div class="flex items-center gap-1.5 border-b border-line bg-mist/60 px-4 py-3">
+    <i class="h-2.5 w-2.5 rounded-full bg-line"></i><i class="h-2.5 w-2.5 rounded-full bg-line"></i><i class="h-2.5 w-2.5 rounded-full bg-line"></i>
+    <span class="ml-3 h-2 w-28 rounded-full bg-line"></span>
+  </div>
+  <div class="@container p-5 sm:p-6 text-[0.8rem] leading-tight text-ink">
+    {kind === "chart" && (
+      <div>
+        <div class="mb-4 grid grid-cols-1 gap-3 @xl:grid-cols-3">
+          {[["Clicks", "6,120", "5,840", "184k"], ["Conversions", "312", "291", "9.4k"], ["Payout", "$4.2k", "$3.9k", "$118k"]].map(([a, t, y, m]) => (
+            <div class="rounded-xl bg-mist p-3">
+              <p class="font-semibold text-navy">{a}</p>
+              <dl class="mt-2 grid grid-cols-3 gap-1 text-[0.7rem]">
+                <div><dt class="text-grey">Today</dt><dd class="text-sm font-bold text-navy">{t}</dd></div>
+                <div><dt class="text-grey">Prior</dt><dd class="text-sm font-semibold text-ink">{y}</dd></div>
+                <div><dt class="text-grey">Month</dt><dd class="text-sm font-semibold text-ink">{m}</dd></div>
+              </dl>
+            </div>
+          ))}
+        </div>
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><p class="font-semibold text-navy">Performance, last 12 days</p><p class="flex items-center gap-1.5 text-grey"><i class="h-2 w-2 rounded-sm bg-blue"></i>Conversions</p></div>
+        <div class="flex h-36 items-end gap-2 rounded-xl bg-mist p-3">
+          {bars.map((h, i) => <span class="grow-y flex-1 rounded-t-md bg-blue" style={`height:${h}%;opacity:${0.35 + i * 0.055};transition-delay:${i * 60}ms`}></span>)}
+        </div>
+      </div>
+    )}
+    {(kind === "table" || kind === "campaigns") && (
+      <div>
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><p class="text-base font-bold text-navy">{kind === "campaigns" ? "Campaigns" : "Report"}</p><span class="rounded-md bg-blue px-3 py-1.5 font-semibold text-white">{kind === "campaigns" ? "+ New campaign" : "Export"}</span></div>
+        <table class="w-full text-left">
+          <thead><tr class="text-grey"><th class="pb-2 font-semibold">Name</th><th class="hidden pb-2 font-semibold @md:table-cell">Status</th><th class="pb-2 font-semibold">Clicks</th><th class="hidden pb-2 font-semibold @md:table-cell">CR</th><th class="pb-2 text-right font-semibold">Revenue</th></tr></thead>
+          <tbody>{rows.map((r) => (
+            <tr class="border-t border-line"><td class="py-2.5 font-semibold text-navy">{r[0]}</td><td class="hidden @md:table-cell"><span class:list={["rounded-full px-2 py-0.5 font-semibold", r[1] === "Live" ? "bg-green/10 text-green" : "bg-yellow/30 text-ink"]}>{r[1]}</span></td><td>{r[2]}</td><td class="hidden @md:table-cell">{r[3]}</td><td class="text-right font-semibold">{r[4]}</td></tr>
+          ))}</tbody>
+        </table>
+      </div>
+    )}
+    {kind === "flow" && (
+      <div class="grid gap-3">
+        {[["Trigger", "Conversion rate < 1.5% for 2 hours", "bolt", "bg-mist"], ["Condition", "Source is in the top-5 by spend", "layers", "bg-mist"], ["Action", "Pause source and notify the team", "shield", "bg-mist"]].map(([a, b, i, c], n) => (
+          <div>
+            <div class:list={["flex items-center gap-3 rounded-xl border border-line p-3", c]}><span class="grid h-9 w-9 place-items-center rounded-lg bg-white text-blue"><Icon name={i} size={18} /></span><span><b class="block text-navy">{a}</b>{b}</span></div>
+            {n < 2 && <div class="ml-[1.35rem] h-4 w-px bg-blue/40"></div>}
+          </div>
+        ))}
+      </div>
+    )}
+    {kind === "shield" && (
+      <div>
+        <div class="flex items-center gap-4 rounded-xl bg-mist p-4">
+          <span class="grid h-14 w-14 place-items-center rounded-lg bg-blue text-white"><Icon name="shield" size={28} /></span>
+          <div><p class="text-grey">Blocked this week</p><p class="text-2xl font-bold text-navy">18,904 <span class="text-sm font-semibold text-green">clicks</span></p></div>
+        </div>
+        <ul class="mt-4 grid gap-2">
+          {[["Bot traffic", 62], ["Proxy / VPN", 21], ["Duplicate conversions", 12], ["Geo mismatch", 5]].map(([a, b]) => (
+            <li><div class="mb-1 flex justify-between"><span>{a}</span><b class="text-navy">{b}%</b></div><div class="h-2 rounded-full bg-line"><div class="grow-x h-2 rounded-full bg-pink" style={`width:${b}%;transition-delay:${200}ms`}></div></div></li>
+          ))}
+        </ul>
+      </div>
+    )}
+    {kind === "invoice" && (
+      <div>
+        <div class="mb-4 flex items-center justify-between"><p class="text-base font-bold text-navy">Invoice #1042</p><span class="rounded-full bg-green/10 px-3 py-1 font-semibold text-green">Approved</span></div>
+        {[["Partner", "Northwind Media"], ["Period", "1 - 30 Jun"], ["Validated conversions", "1,284"], ["Tier bonus", "+ $420"]].map(([a, b]) => <div class="flex justify-between border-t border-line py-2.5"><span class="text-grey">{a}</span><b class="text-navy">{b}</b></div>)}
+        <div class="mt-3 flex items-center justify-between rounded-xl bg-navy p-4 text-white"><span>Total payout</span><b class="text-xl">$6,840.00</b></div>
+      </div>
+    )}
+    {kind === "links" && (
+      <div class="grid gap-3">
+        {[["Mobile + India", "app.link/in-android", "45%"], ["Mobile + other geos", "shop.example/global", "35%"], ["Desktop fallback", "shop.example/desktop", "20%"]].map(([a, b, c]) => (
+          <div class="flex items-center gap-3 rounded-xl border border-line p-3"><span class="grid h-9 w-9 place-items-center rounded-lg bg-mist text-blue"><Icon name="link" size={18} /></span><span class="flex-1"><b class="block text-navy">{a}</b><span class="text-grey">{b}</span></span><b class="text-blue">{c}</b></div>
+        ))}
+      </div>
+    )}
+    {kind === "qr" && (
+      <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+        <svg viewBox="0 0 21 21" class="h-28 w-28 shrink-0 sm:h-32 sm:w-32 rounded-xl bg-white p-1 shadow-card" shape-rendering="crispEdges" aria-hidden="true">
+          {Array.from({ length: 21 * 21 }, (_, i) => { const x = i % 21, y = Math.floor(i / 21); const f = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13); const ring = f && (x % 6 === 0 || y % 6 === 0 || (x > 13 ? x - 14 : x) % 6 === 0 || (y > 13 ? y - 14 : y) % 6 === 0 || ((x % 7) > 1 && (x % 7) < 5 && (y % 7) > 1 && (y % 7) < 5)); const noise = !f && ((x * 7 + y * 13 + x * y) % 5 < 2); return (ring || noise) ? <rect x={x} y={y} width="1" height="1" fill="#0b1b26" /> : null; })}
+        </svg>
+        <div class="min-w-0 flex-1 basis-36"><p class="text-base font-bold text-navy">Scan to track</p><p class="mt-1 text-grey">Each code carries its own partner, campaign and coupon.</p><p class="mt-3 inline-block rounded-md bg-yellow/40 px-3 py-1 font-bold text-navy">SPRING-24</p></div>
+      </div>
+    )}
+  </div>
+</div>

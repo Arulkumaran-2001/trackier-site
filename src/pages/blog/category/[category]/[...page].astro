@@ -1,0 +1,20 @@
+---
+import type { GetStaticPaths } from "astro";
+import Base from "../../../../layouts/Base.astro";
+import PageHero from "../../../../components/PageHero.astro";
+import BlogList from "../../../../components/BlogList.astro";
+import { getPosts, getCategories, categorySlug, PAGE_SIZE } from "../../../../lib/blog";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = await getPosts();
+  const cats = await getCategories();
+  return cats.flatMap((c) => paginate(posts.filter((p) => p.data.category === c.name), { params: { category: c.slug }, props: { name: c.name }, pageSize: PAGE_SIZE }));
+}) satisfies GetStaticPaths;
+const { page, name } = Astro.props;
+const { category } = Astro.params;
+const categories = await getCategories();
+---
+<Base title={`${name} articles${page.currentPage > 1 ? `, page ${page.currentPage}` : ""}`} description={`Pathwise guides about ${name.toLowerCase()} for partner marketers.`}>
+  <PageHero eyebrow="Blog" title={name} lead={`${page.total} ${page.total === 1 ? "guide" : "guides"} on ${name.toLowerCase()}.`} crumbs={[["Home", "/"], ["Blog", "/blog/"], [name]]} />
+  <section class="section"><div class="wrap"><BlogList page={page} categories={categories} active={category} base={`/blog/category/${category}/`} /></div></section>
+</Base>

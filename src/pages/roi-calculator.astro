@@ -1,0 +1,59 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Cta from "../components/Cta.astro";
+---
+<Base title="Partner programme ROI calculator" description="Estimate how much invalid traffic and manual work cost you, and what better tracking could return.">
+  <PageHero eyebrow="Free tool" title="What does bad traffic cost you?" lead="Move the sliders to match your programme. Everything is calculated in your browser and nothing is sent anywhere." />
+  <section class="section">
+    <div class="wrap grid gap-10 lg:grid-cols-[1fr_1fr]">
+      <form class="card reveal grid gap-7 !p-6 sm:!p-8" id="roi" aria-label="Programme inputs" onsubmit="return false">
+        {[["spend", "Monthly partner spend", 5000, 500000, 5000, 60000, "$"], ["cr", "Share of spend on invalid traffic", 0, 40, 1, 12, "%"], ["hours", "Hours a month on manual reports and payouts", 0, 200, 2, 40, " h"], ["rate", "Hourly cost of that time", 10, 120, 5, 35, "$"], ["fee", "Platform cost per month", 0, 10000, 100, 1500, "$"]].map(([id, l, min, max, step, val, u]) => (
+          <div>
+            <div class="mb-2 flex items-baseline justify-between"><label class="label !mb-0" for={`r-${id}`}>{l}</label><output class="font-extrabold text-blue" data-out={id} data-unit={u}></output></div>
+            <input id={`r-${id}`} type="range" min={min} max={max} step={step} value={val} data-in={id} class="range" />
+          </div>
+        ))}
+      </form>
+
+      <div class="reveal lg:sticky lg:top-24 lg:self-start">
+        <div class="dark overflow-hidden rounded-2xl bg-navy p-8 text-white shadow-pop sm:p-10">
+          <p class="text-sky/80">Estimated yearly return</p>
+          <p class="mt-1 text-5xl font-extrabold text-sky sm:text-6xl" id="total" aria-live="polite">$0</p>
+          <dl class="mt-8 grid gap-4">
+            <div class="flex justify-between gap-3 border-t border-white/15 pt-4"><dt class="min-w-0 text-sky/80">Budget saved from blocked traffic</dt><dd class="shrink-0 whitespace-nowrap font-bold" id="saved">$0</dd></div>
+            <div class="flex justify-between gap-3 border-t border-white/15 pt-4"><dt class="min-w-0 text-sky/80">Time saved (about 70%)</dt><dd class="shrink-0 whitespace-nowrap font-bold" id="time">$0</dd></div>
+            <div class="flex justify-between gap-3 border-t border-white/15 pt-4"><dt class="min-w-0 text-sky/80">Platform cost</dt><dd class="shrink-0 whitespace-nowrap font-bold" id="cost">$0</dd></div>
+            <div class="flex justify-between gap-3 border-t border-white/15 pt-4"><dt class="min-w-0 text-sky/80">Return per $1 spent</dt><dd class="shrink-0 whitespace-nowrap font-bold" id="mult">0x</dd></div>
+          </dl>
+          <div class="mt-8" aria-hidden="true"><div class="flex h-3 overflow-hidden rounded-full bg-white/15"><span id="b1" class="bg-mint transition-[width]"></span><span id="b2" class="bg-sky transition-[width]"></span></div><div class="mt-2 flex gap-4 text-xs text-sky/80"><span>Budget saved</span><span>Time saved</span></div></div>
+        </div>
+        <p class="mt-4 text-sm text-grey">A simple model for planning. It assumes the platform blocks about 60% of invalid traffic and automates about 70% of manual work. Real results vary.</p>
+        <a href="/request-demo/" class="btn btn-primary mt-6" data-cta="roi_demo">Talk through your numbers</a>
+      </div>
+    </div>
+  </section>
+  <script>
+    import { track } from "../scripts/martech";
+    const get = (id: string) => Number((document.querySelector(`[data-in=${id}]`) as HTMLInputElement).value);
+    const fmt = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
+    let sent = false;
+    function calc() {
+      const spend = get("spend"), cr = get("cr"), hours = get("hours"), rate = get("rate"), fee = get("fee");
+      document.querySelectorAll<HTMLElement>("[data-out]").forEach((o) => {
+        const v = get(o.dataset.out!), u = o.dataset.unit!;
+        o.textContent = u === "$" ? fmt(v) : v + u;
+      });
+      const saved = spend * (cr / 100) * 0.6 * 12, time = hours * 0.7 * rate * 12, cost = fee * 12, total = saved + time - cost;
+      const set = (id: string, v: string) => (document.getElementById(id)!.textContent = v);
+      set("total", (total < 0 ? "-" : "") + fmt(Math.abs(total))); set("saved", fmt(saved)); set("time", fmt(time)); set("cost", "-" + fmt(cost));
+      set("mult", cost ? ((saved + time) / cost).toFixed(1) + "x" : "n/a");
+      const sum = saved + time || 1;
+      (document.getElementById("b1") as HTMLElement).style.width = (saved / sum) * 100 + "%";
+      (document.getElementById("b2") as HTMLElement).style.width = (time / sum) * 100 + "%";
+    }
+    document.querySelectorAll("[data-in]").forEach((el) => el.addEventListener("input", () => { calc(); if (!sent) { sent = true; track("calculator_used", { tool: "roi" }); } }));
+    calc();
+  </script>
+  <Cta />
+</Base>

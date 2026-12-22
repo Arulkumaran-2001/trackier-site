@@ -1,0 +1,161 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Icon from "../components/Icon.astro";
+import Faq from "../components/Faq.astro";
+import Cta from "../components/Cta.astro";
+import { features, pricingFaq, goals } from "../data/pricing";
+const tiers = [
+  { id: "launch", name: "Launch", for: "Teams starting a partner programme", pts: ["Up to 100,000 tracked conversions a month", "Core tracking, reports and smart links", "Standard fraud rules", "Email support"] },
+  { id: "growth", name: "Growth", for: "Programmes scaling past their first hundred partners", pts: ["Up to 1 million conversions a month", "Multi-touch attribution and automation", "Per-partner fraud rules", "Automated invoicing", "Priority chat support"], hot: true },
+  { id: "scale", name: "Scale", for: "Networks and agencies running many programmes", pts: ["Unlimited conversions", "White-label partner portal", "Custom roles, single sign-on and audit logs", "Dedicated onboarding and migration", "Named success manager"] },
+];
+const rows = [["Tracked conversions", "100k", "1M", "Unlimited"], ["Multi-touch attribution", "-", "yes", "yes"], ["Fraud rules per partner", "-", "yes", "yes"], ["Automated invoicing", "-", "yes", "yes"], ["White-label portal", "-", "-", "yes"], ["Single sign-on and audit logs", "-", "-", "yes"], ["Support", "Email", "Priority chat", "Dedicated manager"]];
+---
+<Base title="Pricing: your goals, your growth, your price" description="Answer a few questions and get a quote that fits your programme. Track your first 10,000 conversions free for 30 days.">
+  <PageHero eyebrow="Pricing" title="Your goals. Your growth. Your prices." lead="Tell us what you want to achieve and we will size a plan around it. Start free and track your first 10,000 conversions.">
+    <a href="#estimate" class="btn btn-primary" data-cta="pricing_hero_estimate">Get a custom quote</a>
+    <a href="/free-trial/" class="btn btn-ghost-dark" data-cta="pricing_hero_trial">30-day free trial</a>
+  </PageHero>
+
+  <section class="section pb-0">
+    <div class="wrap">
+      <div class="reveal mx-auto max-w-3xl text-center"><span class="eyebrow">Plans</span><h2 class="mt-4">Three ways to start, one platform</h2><p class="mt-4 text-grey">Every plan includes all integrations. We price by volume and modules, so you only pay for what you use.</p></div>
+      <div class="mt-12 grid items-stretch gap-6 lg:grid-cols-3" id="tiers">
+        {tiers.map((t) => (
+          <div data-tier={t.id} class:list={["tile reveal flex flex-col !p-8", t.hot && "tile-dark ring-glow"]}>
+            <div class="flex items-center justify-between"><h3 class="text-3xl">{t.name}</h3>{t.hot && <span class="rounded-full bg-mint px-3 py-1 text-xs font-extrabold text-deep">Most popular</span>}</div>
+            <p class:list={["mt-2", t.hot ? "text-sky/80" : "text-grey"]}>{t.for}</p>
+            <p class:list={["mt-6 text-2xl font-extrabold", t.hot ? "text-white" : "text-navy"]}>Custom quote</p>
+            <ul class="mt-6 grid flex-1 gap-3">{t.pts.map((p) => <li class="flex gap-3"><Icon name="check" size={18} class:list={["mt-1 shrink-0", t.hot ? "text-mint" : "text-green"]} />{p}</li>)}</ul>
+            <a href="#estimate" class:list={["btn mt-8", t.hot ? "btn-primary !bg-mint !text-deep hover:!bg-white" : "btn-ghost"]} data-cta={`tier_${t.id}`}>Get a quote for {t.name}</a>
+            <p data-reco class="mt-3 hidden text-center text-sm font-bold text-mint">Recommended for you</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="estimate" class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+      <div class="reveal">
+        <span class="eyebrow">Price estimator</span>
+        <h2 class="mt-4">Four quick questions, one clear quote</h2>
+        <p class="mt-5 text-grey">Pricing follows your volume and the modules you need, so we ask before we quote. It takes about a minute.</p>
+        <ul class="mt-8 grid gap-3">
+          {["No card needed", "A person replies within one working day", "Free migration help from your current tool"].map((t) => <li class="flex gap-3"><span class="mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-green/10 text-green"><Icon name="check" size={14} /></span>{t}</li>)}
+        </ul>
+      </div>
+
+      <div class="card reveal !p-6 sm:!p-8" id="wizard">
+        <ol class="mb-7 flex gap-2" aria-label="Progress">
+          {[1, 2, 3, 4].map((n) => <li class="h-1.5 flex-1 rounded-full bg-line transition-colors data-[on=true]:bg-blue" data-step-bar={n} data-on={n === 1}></li>)}
+        </ol>
+        <div class="mb-1 flex flex-wrap items-center justify-between gap-2"><p class="text-sm font-semibold text-grey" id="step-count">Step 1 of 4</p><p id="reco-chip" class="rounded-full bg-mist px-3 py-1 text-xs font-bold text-blue" aria-live="polite">Plan fit: Launch</p></div>
+
+        <form data-lead="quote" novalidate aria-describedby="status">
+          <fieldset data-step="1">
+            <legend class="text-2xl font-bold text-navy">Do you already run a partner programme?</legend>
+            <div class="mt-6 grid gap-3 sm:grid-cols-2">
+              {["Yes, we run one", "No, we are starting"].map((o) => <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-line p-4 font-semibold text-navy has-[:checked]:border-blue has-[:checked]:bg-mist"><input type="radio" name="has_program" value={o} class="ctl" />{o}</label>)}
+            </div>
+          </fieldset>
+          <fieldset data-step="2" hidden>
+            <legend class="text-2xl font-bold text-navy">What do you want to achieve?</legend>
+            <p class="mt-1 text-sm text-grey">Pick all that apply.</p>
+            <div class="mt-5 grid gap-3">
+              {goals.map((o) => <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-line p-4 font-semibold text-navy has-[:checked]:border-blue has-[:checked]:bg-mist"><input type="checkbox" name="goal" value={o} class="ctl" />{o}</label>)}
+            </div>
+          </fieldset>
+          <fieldset data-step="3" hidden>
+            <legend class="text-2xl font-bold text-navy">How big is the programme?</legend>
+            <div class="mt-6 grid gap-6">
+              <div><label class="label" for="q-camp">Campaigns you manage</label><select id="q-camp" name="campaigns" class="field"><option>1 to 10</option><option>11 to 50</option><option>51 to 200</option><option>200+</option></select></div>
+              <div><label class="label" for="q-part">Active partners</label><select id="q-part" name="partners" class="field"><option>Under 25</option><option>25 to 100</option><option>100 to 500</option><option>500+</option></select></div>
+              <div><label class="label" for="q-conv">Monthly conversions</label><select id="q-conv" name="monthly_conversions" class="field"><option>Under 10,000</option><option>10,000 to 100,000</option><option>100,000 to 1 million</option><option>1 million+</option></select></div>
+            </div>
+          </fieldset>
+          <fieldset data-step="4" hidden>
+            <legend class="text-2xl font-bold text-navy">Where should we send the quote?</legend>
+            <div class="mt-6 grid gap-4">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div><label class="label" for="q-fn">First name *</label><input id="q-fn" name="first_name" autocomplete="given-name" class="field" data-req /></div>
+                <div><label class="label" for="q-ln">Last name</label><input id="q-ln" name="last_name" autocomplete="family-name" class="field" /></div>
+              </div>
+              <div><label class="label" for="q-em">Work email *</label><input id="q-em" type="email" name="email" autocomplete="email" class="field" data-req /></div>
+              <div><label class="label" for="q-co">Company *</label><input id="q-co" name="company" autocomplete="organization" class="field" data-req /></div>
+              <div><label class="label" for="q-how">How did you hear about us?</label><select id="q-how" name="source" class="field"><option value="">Select one</option><option>Search</option><option>Social media</option><option>A colleague</option><option>An event</option><option>Other</option></select></div>
+            </div>
+            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] h-0 w-0 opacity-0" />
+          </fieldset>
+
+          <p id="status" data-status role="status" aria-live="polite" class="form-status mt-4"></p>
+          <div class="mt-6 flex items-center justify-between gap-3">
+            <button type="button" id="back" class="btn btn-ghost !py-2.5" hidden>Back</button>
+            <button type="button" id="next" class="btn btn-primary ml-auto !py-2.5">Next</button>
+            <button type="submit" id="submit" class="btn btn-primary ml-auto !py-2.5" hidden data-cta="form_quote">Request custom quote</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-mist/60">
+    <div class="wrap">
+      <div class="reveal max-w-3xl"><span class="eyebrow">Everything included</span><h2 class="mt-4">One platform, every module</h2></div>
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {features.map(([t, d], i) => (
+          <div class="card reveal flex gap-4 !p-6" style={`transition-delay:${(i % 3) * 70}ms`}><span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-mist text-blue"><Icon name="check" size={18} /></span><div><h3 class="text-lg">{t}</h3><p class="mt-1 text-[0.95rem] text-grey">{d}</p></div></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="reveal max-w-3xl"><span class="eyebrow">Compare plans</span><h2 class="mt-4">What is in each plan</h2></div>
+      <div class="relative mt-10 overflow-x-auto rounded-xl border border-line shadow-card">
+        <table class="w-full min-w-[560px] text-left">
+          <caption class="sr-only">Plan comparison</caption>
+          <thead class="bg-mist"><tr><th scope="col" class="p-4">Capability</th>{tiers.map((t) => <th scope="col" class:list={["p-4", t.hot && "text-blue"]}>{t.name}</th>)}</tr></thead>
+          <tbody>{rows.map((r) => <tr class="border-t border-line"><th scope="row" class="p-4 font-semibold text-navy">{r[0]}</th>{r.slice(1).map((v) => <td class="p-4">{v === "yes" ? <span class="text-green"><Icon name="check" size={18} /><span class="sr-only">Included</span></span> : v === "-" ? <span class="text-grey"><span aria-hidden="true">-</span><span class="sr-only">Not included</span></span> : <span class="text-ink">{v}</span>}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <Faq items={pricingFaq} title="Pricing questions" />
+
+  <Cta title="Still comparing?" text="Talk to us and we will show you how Pathwise fits next to what you use today." />
+
+  <script>
+    const steps = [...document.querySelectorAll<HTMLElement>("[data-step]")];
+    const bars = [...document.querySelectorAll<HTMLElement>("[data-step-bar]")];
+    const next = document.getElementById("next")!, back = document.getElementById("back")!, submit = document.getElementById("submit")!;
+    const count = document.getElementById("step-count")!, status = document.querySelector<HTMLElement>("[data-status]")!;
+    let i = 0;
+    const render = () => {
+      steps.forEach((s, n) => (s.hidden = n !== i));
+      bars.forEach((b, n) => (b.dataset.on = String(n <= i)));
+      count.textContent = `Step ${i + 1} of ${steps.length}`;
+      back.hidden = i === 0; next.hidden = i === steps.length - 1; submit.hidden = i !== steps.length - 1;
+      status.textContent = ""; status.setAttribute("role", "status");
+    };
+    const order = ["launch", "growth", "scale"];
+    const reco = () => {
+      const conv = (document.getElementById("q-conv") as HTMLSelectElement).selectedIndex;
+      const part = (document.getElementById("q-part") as HTMLSelectElement).selectedIndex;
+      const goalsN = document.querySelectorAll("[name=goal]:checked").length;
+      const idx = Math.min(2, Math.max(conv >= 2 ? 2 : conv >= 1 ? 1 : 0, part >= 3 ? 2 : part >= 2 ? 1 : 0, goalsN >= 4 ? 1 : 0));
+      document.querySelectorAll<HTMLElement>("[data-tier]").forEach((t) => { const on = t.dataset.tier === order[idx]; t.classList.toggle("ring-4", on); t.classList.toggle("ring-blue/40", on); t.querySelector<HTMLElement>("[data-reco]")!.classList.toggle("hidden", !on); });
+      document.getElementById("reco-chip")!.textContent = "Plan fit: " + order[idx][0].toUpperCase() + order[idx].slice(1);
+    };
+    document.getElementById("wizard")!.addEventListener("change", reco); reco();
+    next.addEventListener("click", () => {
+      if (i === 0 && !document.querySelector("[name=has_program]:checked")) { status.setAttribute("role", "alert"); status.textContent = "Choose one option to continue."; document.querySelector<HTMLElement>("[name=has_program]")?.focus(); return; }
+      i = Math.min(i + 1, steps.length - 1); render();
+      import("../scripts/martech").then((m) => m.track("quote_step", { step: i + 1 }));
+    });
+    back.addEventListener("click", () => { i = Math.max(i - 1, 0); render(); });
+  </script>
+</Base>

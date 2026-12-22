@@ -1,0 +1,25 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import LeadForm from "../components/LeadForm.astro";
+import { updates } from "../data/resources";
+const fmt = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const types = ["All", ...new Set(updates.map((u) => u.type))];
+const tone: Record<string, string> = { "New feature": "bg-mist text-blue", Enhancement: "bg-mist text-blue", Integration: "bg-mist text-blue" };
+---
+<Base title="Product updates: built for you, evolved with you" description="What is new in the platform: features, enhancements and integrations.">
+  <PageHero eyebrow="Product updates" title="Built for you. Evolved with you." lead="Short notes on what changed and why. New features, improvements and integrations, newest first." />
+  <section class="section"><div class="wrap grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div>
+      <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter updates">{types.map((t, i) => <button type="button" data-u={t} aria-pressed={i === 0} class="chip">{t}</button>)}</div>
+      <ol class="grid gap-6">
+        {updates.map((u) => <li data-type={u.type} class="card reveal"><p class="flex items-center gap-3 text-sm"><span class:list={["rounded-full px-3 py-1 font-bold", tone[u.type]]}>{u.type}</span><time datetime={u.date} class="text-grey">{fmt(u.date)}</time></p><h2 class="mt-3 !text-2xl">{u.title}</h2><p class="mt-2 text-grey">{u.text}</p></li>)}
+      </ol>
+    </div>
+    <aside><div class="card"><h2 class="!text-2xl">Get release notes</h2><p class="mb-5 mt-2 text-grey">One email when something meaningful ships.</p><LeadForm type="newsletter" cta="Subscribe" /></div></aside>
+  </div></section>
+  <script>
+    const b = [...document.querySelectorAll<HTMLButtonElement>("[data-u]")], li = [...document.querySelectorAll<HTMLElement>("li[data-type]")];
+    b.forEach((x) => x.addEventListener("click", () => { b.forEach((y) => y.setAttribute("aria-pressed", String(y === x))); li.forEach((l) => (l.hidden = x.dataset.u !== "All" && l.dataset.type !== x.dataset.u)); }));
+  </script>
+</Base>

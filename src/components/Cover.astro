@@ -1,0 +1,19 @@
+---
+// Flat geometric cover art in the brand palette. The seed picks a composition, so each item keeps its own cover.
+const { seed, class: cls = "" } = Astro.props as { seed: string; class?: string };
+let h = 0; for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+const v = h % 6;
+const r = (n: number) => { h = (h * 1664525 + 1013904223) >>> 0; return (h >>> 8) % n; };
+const bars = Array.from({ length: 9 }, (_, i) => 30 + i * 12 + r(26));
+const dots = Array.from({ length: 6 * 10 }, (_, i) => ({ x: 40 + (i % 10) * 36, y: 36 + Math.floor(i / 10) * 34, on: r(100) < 24 }));
+const nodes = Array.from({ length: 7 }, () => ({ x: 50 + r(300), y: 40 + r(160), s: 6 + r(8) }));
+const blocks = Array.from({ length: 5 }, (_, i) => ({ x: 40 + i * 64, h: 50 + r(110) }));
+---
+<svg viewBox="0 0 400 240" class:list={["block h-auto w-full bg-navy", cls]} aria-hidden="true" focusable="false">
+  {v === 0 && <g>{bars.map((b, i) => <rect x={32 + i * 38} y={216 - b} width="24" height={b} rx="3" fill={i === 7 ? "#5ce0c0" : "#12303a"} />)}<path d="M32 150 L110 120 L190 132 L270 84 L368 52" fill="none" stroke="#5ce0c0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g>}
+  {v === 1 && <g fill="none"><circle cx="200" cy="120" r="96" stroke="#12303a" stroke-width="2" /><circle cx="200" cy="120" r="68" stroke="#12303a" stroke-width="2" /><circle cx="200" cy="120" r="40" stroke="#0b7a6a" stroke-width="2" /><circle cx="200" cy="120" r="14" fill="#5ce0c0" /><path d="M200 120 L282 70" stroke="#5ce0c0" stroke-width="2" /><circle cx="282" cy="70" r="7" fill="#c9f1e7" /></g>}
+  {v === 2 && <g>{dots.map((d) => <circle cx={d.x} cy={d.y} r={d.on ? 6 : 3} fill={d.on ? "#5ce0c0" : "#12303a"} />)}</g>}
+  {v === 3 && <g stroke-width="2">{Array.from({ length: 14 }, (_, i) => <line x1={-40 + i * 40} y1="260" x2={80 + i * 40} y2="-20" stroke={i === 6 ? "#5ce0c0" : "#12303a"} />)}<rect x="150" y="80" width="100" height="80" rx="8" fill="#0b1b26" stroke="#0b7a6a" /></g>}
+  {v === 4 && <g>{nodes.map((n, i) => i > 0 && <line x1={nodes[i - 1].x} y1={nodes[i - 1].y} x2={n.x} y2={n.y} stroke="#0b7a6a" stroke-width="2" />)}{nodes.map((n, i) => <circle cx={n.x} cy={n.y} r={n.s} fill={i === 3 ? "#5ce0c0" : "#12303a"} stroke="#0b7a6a" stroke-width="2" />)}</g>}
+  {v === 5 && <g>{blocks.map((b, i) => <rect x={b.x} y={200 - b.h} width="52" height={b.h} rx="6" fill={i === 2 ? "#5ce0c0" : i % 2 ? "#0b7a6a" : "#12303a"} />)}</g>}
+</svg>

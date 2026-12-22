@@ -1,0 +1,21 @@
+---
+import type { GetStaticPaths } from "astro";
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import LeadForm from "../../components/LeadForm.astro";
+import BlogList from "../../components/BlogList.astro";
+import { getPosts, getCategories, PAGE_SIZE } from "../../lib/blog";
+
+export const getStaticPaths = (async ({ paginate }) => paginate(await getPosts(), { pageSize: PAGE_SIZE })) satisfies GetStaticPaths;
+const { page } = Astro.props;
+const categories = await getCategories();
+const n = page.currentPage;
+---
+<Base title={n === 1 ? "Blog: guides and playbooks for partner marketers" : `Blog, page ${n}`} description="Practical guides on affiliate tracking, fraud prevention, attribution and running partner programmes.">
+  <PageHero eyebrow="Blog" title="Guides and playbooks for partner marketers" lead="Clear, practical writing on tracking, fraud, payouts and growth." />
+  <section class="section"><div class="wrap"><BlogList page={page} categories={categories} base="/blog/" /></div></section>
+  <section class="section bg-mist/60"><div class="wrap grid items-center gap-12 lg:grid-cols-2">
+    <div class="reveal"><span class="eyebrow">Newsletter</span><h2 class="mt-4">Get new guides by email</h2><p class="mt-4 text-grey">One useful email a month. No spam, unsubscribe any time.</p></div>
+    <div class="card reveal"><LeadForm type="newsletter" cta="Subscribe" /></div>
+  </div></section>
+</Base>

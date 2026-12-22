@@ -1,0 +1,72 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Cta from "../components/Cta.astro";
+import Icon from "../components/Icon.astro";
+import { stats } from "../data/site";
+import { offices } from "../data/site";
+const values = [
+  { t: "Measure honestly", d: "Numbers partners can check beat numbers that only look good.", i: "chart" },
+  { t: "Protect trust", d: "Fraud controls and clear audit trails keep programmes fair.", i: "shield" },
+  { t: "Ship in the open", d: "Short release cycles and plain notes about what changed.", i: "bolt" },
+  { t: "Work with partners", d: "Customers shape the roadmap through real conversations.", i: "users" },
+];
+const timeline = [
+  { y: "Start", t: "A small team builds tracking for its own affiliate campaigns." },
+  { y: "Growth", t: "Brands and networks ask to use it, and it becomes a product." },
+  { y: "Platform", t: "Fraud prevention, automation and invoicing join tracking." },
+  { y: "Today", t: "One partner marketing platform used across more than twenty countries." },
+];
+const team = [["Chief Executive", "Co-founder"], ["Chief Marketing Officer", "Co-founder"], ["Chief Revenue Officer", "Leadership"], ["Chief Technology Officer", "Leadership"]];
+const way = [["Listen first", "We start with how you run partners today, then show what to change and what to leave alone."], ["Prove it on your data", "Every trial uses your own campaigns, so the numbers you see are the numbers you will get."], ["Stay close", "A named contact, release notes in plain language and a roadmap shaped by customers."]];
+---
+<Base title="About us: shaping the future of partner marketing" description="We build the platform brands, agencies and networks use to track, manage and pay their partners.">
+  <PageHero eyebrow="About us" title="Shaping the future of partner marketing" lead="We build the platform that brands, agencies and networks use to track, manage and pay every partner, with fraud protection built in.">
+    <a href="/career/" class="btn btn-accent">See open roles</a><a href="/contact-us/" class="btn btn-ghost-dark">Contact us</a>
+    <div slot="aside" class="grid grid-cols-2 gap-4">
+      {stats.map((s) => <div class="glass min-w-0 rounded-xl p-4 sm:p-6"><p class="text-2xl font-bold text-white min-[400px]:text-3xl sm:text-4xl font-display">{s.value}</p><p class="mt-1 text-sm text-sky/75 sm:text-base">{s.label}</p></div>)}
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="wrap grid items-start gap-12 lg:grid-cols-2">
+      <div class="reveal"><span class="eyebrow">Our story</span><h2 class="mt-4">Built by people who ran partner programmes</h2>
+        <p class="mt-5 text-grey">Running campaigns across spreadsheets, scripts and five dashboards cost us time and trust. We built the tool we wanted: one place for tracking, reports, fraud checks and payouts.</p>
+        <p class="mt-4 text-grey">Today the same idea serves growth teams in e-commerce, finance, travel, media and software.</p></div>
+      <ol class="rail reveal">
+        {timeline.map((s) => <li class="card !p-6"><p class="text-sm font-semibold text-blue">{s.y}</p><p class="mt-1 text-navy">{s.t}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section bg-mist/60"><div class="wrap">
+    <div class="reveal max-w-2xl"><span class="eyebrow">What we value</span><h2 class="mt-4">How we work</h2></div>
+    <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {values.map((v) => <div class="card card-hover reveal"><span class="icon-box"><Icon name={v.i} /></span><h3 class="mt-5">{v.t}</h3><p class="mt-2 text-grey">{v.d}</p></div>)}
+    </div>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div class="reveal max-w-2xl"><span class="eyebrow">With customers</span><h2 class="mt-4">What working with us looks like</h2></div>
+    <ol class="mt-12 grid gap-6 md:grid-cols-3">
+      {way.map(([t, d], i) => <li class="card reveal"><span class="grid h-10 w-10 place-items-center rounded-lg bg-navy font-bold text-mint">{i + 1}</span><h3 class="mt-5">{t}</h3><p class="mt-2 text-grey">{d}</p></li>)}
+    </ol>
+  </div></section>
+
+  <section class="section bg-mist/60"><div class="wrap">
+    <div class="reveal max-w-2xl"><span class="eyebrow">Leadership</span><h2 class="mt-4">The people behind the platform</h2></div>
+    <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {team.map(([r, k]) => <div class="card reveal text-center"><div class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-navy text-2xl font-bold text-mint" aria-hidden="true">{r.split(" ").map((w) => w[0]).slice(0, 2).join("")}</div><h3 class="mt-5 text-lg">{r}</h3><p class="text-sm text-grey">{k}</p></div>)}
+    </div>
+    <p class="mt-6 text-sm text-grey">Sample profiles: names and photos intentionally left out of this exercise.</p>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div class="reveal max-w-2xl"><span class="eyebrow">Offices</span><h2 class="mt-4">Where to find us</h2></div>
+    <div class="mt-12 grid gap-6 md:grid-cols-3">
+      {offices.map((o) => <div class="card reveal flex items-start gap-4"><span class="icon-box"><Icon name="pin" /></span><div><h3 class="text-lg">{o.title}</h3><p class="text-grey">{o.place}</p></div></div>)}
+    </div>
+  </div></section>
+
+  <Cta title="Come build with us" text="We are always glad to meet people who care about honest measurement." />
+</Base>

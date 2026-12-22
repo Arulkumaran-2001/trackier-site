@@ -1,0 +1,66 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Cta from "../components/Cta.astro";
+import Icon from "../components/Icon.astro";
+import { peak } from "../data/editorial";
+---
+<Base title="Peak season playbook" description="Get your partner programme ready for Black Friday, festive sales and other seasonal peaks: a timeline, what changes, and a traffic planner (sample content).">
+  <PageHero eyebrow="Seasonal playbook" title="Peak season, without the scramble" lead="Sales peaks test caps, links, fraud rules and payouts all at once. Plan the weeks before, and the peak itself stays calm.">
+    <a href="#planner" class="btn btn-accent" data-cta="seasonal_planner">Try the traffic planner</a>
+    <a href="/checklist/" class="btn btn-ghost-dark">Open the checklists</a>
+  </PageHero>
+
+  <section class="section"><div class="wrap">
+    <div class="max-w-2xl"><p class="eyebrow">Timeline</p><h2 class="mt-3">Five phases from plan to payout</h2></div>
+    <ol class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-5">
+      {peak.phases.map(([when, t, d, i], n) => (
+        <li class="card reveal flex flex-col !p-6">
+          <span class="icon-box"><Icon name={i} /></span>
+          <p class="mt-4 text-sm font-semibold text-blue">{n + 1}. {when}</p>
+          <h3 class="mt-1 !text-lg">{t}</h3><p class="mt-2 text-[0.95rem] text-grey">{d}</p>
+        </li>
+      ))}
+    </ol>
+  </div></section>
+
+  <section class="section bg-mist"><div class="wrap">
+    <div class="max-w-2xl"><p class="eyebrow">What changes in a peak</p><h2 class="mt-3">Three pressures to plan for</h2></div>
+    <div class="mt-12 grid gap-6 md:grid-cols-3">
+      {peak.pressure.map(([t, d, href, label]) => (
+        <article class="card card-hover reveal flex flex-col"><h3 class="!text-xl">{t}</h3><p class="mt-3 grow text-grey">{d}</p>
+          <a href={href} class="mt-6 inline-flex min-h-10 w-fit items-center gap-2 font-semibold text-blue">{label} <Icon name="arrow" size={16} /></a></article>
+      ))}
+    </div>
+  </div></section>
+
+  <section id="planner" class="section"><div class="wrap grid items-start gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+    <div>
+      <p class="eyebrow">Traffic planner</p><h2 class="mt-3">How big is your peak?</h2>
+      <p class="mt-4 text-grey">Slide to the traffic you expect against a normal week. The plan on the right shows what to prepare.</p>
+      <div class="mt-8">
+        <label for="mult" class="label">Expected traffic: <span id="mult-out" class="font-bold text-navy">3x</span> a normal week</label>
+        <input id="mult" type="range" min="1" max="10" step="0.5" value="3" class="range" aria-describedby="mult-help" />
+        <div class="mt-2 flex justify-between text-sm text-grey" aria-hidden="true"><span>1x</span><span>5x</span><span>10x</span></div>
+        <p id="mult-help" class="sr-only">Changing the slider updates the preparation plan.</p>
+      </div>
+    </div>
+    <div class="card !p-6 sm:!p-8" aria-live="polite">
+      <p class="text-sm font-semibold text-blue">Your plan</p>
+      <h3 id="plan-title" class="mt-1 !text-2xl">Busy week</h3>
+      <ul id="plan-steps" class="mt-5 grid gap-3"></ul>
+      <a href="/roi-calculator/" class="btn btn-ghost mt-8" data-cta="seasonal_roi">Estimate what bad traffic costs</a>
+    </div>
+  </div></section>
+  <Cta title="Want a peak readiness review?" text="Book a walkthrough and we will check caps, links, fraud rules and payouts with you." />
+  <script define:vars={{ plan: peak.plan }}>
+    const r = document.getElementById("mult"), out = document.getElementById("mult-out"), title = document.getElementById("plan-title"), list = document.getElementById("plan-steps");
+    const draw = () => {
+      const v = Number(r.value), p = plan.find((x) => v <= x.upto) || plan[plan.length - 1];
+      out.textContent = v + "x"; title.textContent = p.label;
+      list.innerHTML = "";
+      p.steps.forEach((s) => { const li = document.createElement("li"); li.className = "flex gap-3"; const dot = document.createElement("span"); dot.className = "mt-2 h-2 w-2 shrink-0 rounded-full bg-blue"; dot.setAttribute("aria-hidden", "true"); const t = document.createElement("span"); t.textContent = s; li.append(dot, t); list.append(li); });
+    };
+    r.addEventListener("input", draw); draw();
+  </script>
+</Base>

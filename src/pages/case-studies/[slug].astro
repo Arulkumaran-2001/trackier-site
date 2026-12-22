@@ -1,0 +1,36 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import Cover from "../../components/Cover.astro";
+import Cta from "../../components/Cta.astro";
+import Icon from "../../components/Icon.astro";
+import { getCases } from "../../lib/blog";
+export async function getStaticPaths() { return (await getCases()).map((e) => ({ params: { slug: e.id }, props: { c: { slug: e.id, ...e.data } } })); }
+const { c } = Astro.props;
+const more = (await getCases()).filter((x) => x.id !== c.slug).slice(0, 3).map((e) => ({ slug: e.id, ...e.data }));
+---
+<Base title={c.headline} description={c.summary}>
+  <PageHero title={c.headline} crumbs={[["Home", "/"], ["Case studies", "/case-studies/"], [c.client]]}>
+    <p slot="meta" class="text-sky/75">{c.sector} &middot; {c.client}</p>
+  </PageHero>
+  <section class="border-b border-line bg-white" aria-label="Results">
+    <div class="wrap grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      {c.metrics.map((m) => <div class="reveal px-4 py-8 text-center"><p class="text-4xl font-bold text-navy font-display">{m.value}</p><p class="mt-1 text-grey">{m.label}</p></div>)}
+    </div>
+  </section>
+  <section class="section"><div class="wrap grid gap-12 lg:grid-cols-[1fr_340px]">
+    <div class="grid gap-14">
+      <div class="reveal"><span class="eyebrow">The challenge</span><p class="mt-5 text-xl text-ink">{c.challenge}</p></div>
+      <div class="reveal"><span class="eyebrow">What changed</span><ul class="mt-6 grid gap-4">{c.solution.map((s) => <li class="flex gap-4"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-mist text-blue"><Icon name="check" size={14} /></span><span>{s}</span></li>)}</ul></div>
+      <div class="reveal rounded-xl bg-navy p-8 sm:p-10"><span class="eyebrow eyebrow-dark">The result</span><p class="mt-5 text-xl text-white">{c.result}</p></div>
+      <p class="text-sm text-grey">This is a sample story written for a design exercise. Client names and figures are illustrative.</p>
+    </div>
+    <aside class="grid content-start gap-6 lg:sticky lg:top-24 lg:self-start">
+      <Cover seed={c.slug} class="rounded-xl" />
+      <div class="card !p-6"><p class="font-semibold text-navy">Want a similar setup?</p><p class="mt-2 text-grey">We will map it to your channels in a 30-minute call.</p><a href="/request-demo/" class="btn btn-primary mt-5 w-full" data-cta="case_side_demo">Book a Demo</a></div>
+    </aside>
+  </div></section>
+  <section class="section bg-mist/60 pt-16"><div class="wrap"><h2 class="reveal text-3xl">More stories</h2>
+    <div class="mt-12 grid gap-6 sm:grid-cols-3">{more.map((x) => <a href={`/case-studies/${x.slug}/`} class="card card-hover reveal flex flex-col overflow-hidden !p-0"><Cover seed={x.slug} /><div class="p-6"><span class="text-xs font-semibold text-blue">{x.sector}</span><h3 class="mt-2 text-lg">{x.headline}</h3></div></a>)}</div></div></section>
+  <Cta />
+</Base>

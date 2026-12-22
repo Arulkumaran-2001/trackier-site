@@ -1,0 +1,48 @@
+---
+---
+<button type="button" id="search-open" class="grid h-11 w-11 place-items-center rounded-lg border border-line text-navy hover:border-blue hover:text-blue" aria-label="Search the site (Ctrl+K)" aria-haspopup="dialog">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+</button>
+<dialog id="search-dialog" class="m-auto mt-[12vh] w-[min(640px,92vw)] rounded-xl border border-line bg-white p-0 shadow-pop backdrop:bg-navy/50 backdrop:backdrop-blur-sm" aria-label="Site search">
+  <div class="border-b border-line p-4"><label class="sr-only" for="search-input">Search</label><input id="search-input" type="search" class="w-full bg-transparent text-lg text-navy outline-none placeholder:text-grey" maxlength="80" placeholder="Search pages, guides and terms" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="search-results" /></div>
+  <ul id="search-results" role="listbox" class="max-h-[50vh] overflow-y-auto p-2"></ul>
+  <p class="flex justify-between border-t border-line px-4 py-2.5 text-xs text-grey"><span>Up and down to move, Enter to open</span><span>Esc to close</span></p>
+</dialog>
+<script>
+  type Item = { t: string; d: string; u: string; k: string };
+  const dlg = document.getElementById("search-dialog") as HTMLDialogElement;
+  const input = document.getElementById("search-input") as HTMLInputElement;
+  const list = document.getElementById("search-results")!;
+  let items: Item[] = [], loaded = false, failed = false, active = 0, shown: Item[] = [];
+  async function load() {
+    if (loaded) return;
+    try { const r = await fetch("/search.json"); if (!r.ok) throw new Error(String(r.status)); items = await r.json(); loaded = true; failed = false; }
+    catch { items = []; failed = true; }
+    render();
+  }
+  function score(i: Item, q: string) {
+    const t = i.t.toLowerCase(), d = i.d.toLowerCase();
+    if (t === q) return 100; if (t.startsWith(q)) return 80; if (t.includes(q)) return 60; if (d.includes(q)) return 30;
+    return q.split(/\s+/).every((w) => (t + " " + d).includes(w)) ? 20 : 0;
+  }
+  function render() {
+    const q = input.value.trim().toLowerCase();
+    shown = q ? items.map((i) => [i, score(i, q)] as const).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x[0]) : items.filter((i) => i.k === "Page").slice(0, 6);
+    active = 0;
+    if (failed && !items.length) { list.innerHTML = `<li class="p-4 text-grey" role="alert">Search is unavailable right now. Check your connection and <button type="button" data-retry class="font-semibold text-blue underline underline-offset-4">try again</button>.</li>`; return; }
+    list.innerHTML = shown.length ? shown.map((i, n) => `<li role="option" id="so-${n}" aria-selected="${n === 0}"><a href="${i.u}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-mist aria-selected:bg-mist"><span class="w-24 shrink-0 text-xs font-bold text-blue">${i.k}</span><span class="min-w-0"><span class="block truncate font-semibold text-navy">${i.t}</span><span class="block truncate text-sm text-grey">${i.d}</span></span></a></li>`).join("") : `<li class="p-4 text-grey">No results for "${q.replace(/[<>&"]/g, "")}".</li>`;
+    mark();
+  }
+  function mark() { list.querySelectorAll("li[role=option]").forEach((li, n) => { li.setAttribute("aria-selected", String(n === active)); (li.firstElementChild as HTMLElement).classList.toggle("bg-mist", n === active); }); input.setAttribute("aria-activedescendant", `so-${active}`); }
+  const open = () => { dlg.showModal(); load(); input.value = ""; render(); input.focus(); import("../scripts/martech").then((m) => m.track("search_open")); };
+  document.getElementById("search-open")!.addEventListener("click", open);
+  document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); dlg.open ? dlg.close() : open(); } });
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  input.addEventListener("input", render);
+  list.addEventListener("click", (e) => { if ((e.target as HTMLElement).closest("[data-retry]")) { loaded = false; load(); input.focus(); } });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); active = Math.min(active + 1, shown.length - 1); mark(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); active = Math.max(active - 1, 0); mark(); }
+    else if (e.key === "Enter" && shown[active]) { import("../scripts/martech").then((m) => m.track("search_select", { query: input.value, result: shown[active].u })); location.href = shown[active].u; }
+  });
+</script>

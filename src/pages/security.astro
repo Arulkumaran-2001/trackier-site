@@ -1,0 +1,26 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Faq from "../components/Faq.astro";
+import Icon from "../components/Icon.astro";
+import Cta from "../components/Cta.astro";
+import { controls } from "../data/trust";
+const faq = [
+  { q: "Where is my data stored?", a: "In regions you can choose when you sign up. See the trust center for the current list of subprocessors." },
+  { q: "Can I export or delete my data?", a: "Yes. You can export reports at any time, and data is deleted when your contract ends or on request." },
+  { q: "Do you support single sign-on?", a: "Yes, with role-based permissions and audit logs." },
+  { q: "How do you handle vulnerabilities?", a: "Dependencies are scanned continuously and findings are fixed by severity. You can report an issue through the contact form." },
+];
+const pts = [["Protect traffic data", "Click and conversion data is encrypted and access is logged.", "shield"], ["Protect your account", "Roles, sign-on options and session controls.", "users"], ["Protect partner payments", "Approval steps and an audit trail for every payout.", "wallet"]] as const;
+---
+<Base title="Security: protection you can rely on" description="How the platform protects traffic data, accounts and partner payments.">
+  <PageHero eyebrow="Security" title="Protection you can rely on" lead="Security is built into how we store data, grant access and release payments." />
+  <section class="section"><div class="wrap grid gap-6 md:grid-cols-3">{pts.map(([t, d, i]) => <div class="card card-hover reveal"><span class="icon-box"><Icon name={i} /></span><h2 class="mt-4 !text-xl">{t}</h2><p class="mt-2 text-grey">{d}</p></div>)}</div>
+    <div class="wrap mt-10"><a href="/trust-center/" class="btn btn-primary">Visit the trust center</a></div></section>
+  <section class="section bg-mist/60"><div class="wrap">
+    <div class="reveal max-w-2xl"><span class="eyebrow">Controls</span><h2 class="mt-4">Controls at a glance</h2></div>
+    <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{controls.map((c) => <div class="card reveal"><span class="icon-box"><Icon name={c.i} /></span><h3 class="mt-5 text-lg">{c.t}</h3><p class="mt-2 text-grey">{c.d}</p></div>)}</div>
+  </div></section>
+  <Faq items={faq} title="Security questions" />
+  <Cta title="Need a security review?" text="Ask for our questionnaire answers or a call with the team." />
+</Base>

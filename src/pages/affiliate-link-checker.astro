@@ -1,0 +1,90 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Cta from "../components/Cta.astro";
+import Icon from "../components/Icon.astro";
+const ld = [{ "@context": "https://schema.org", "@type": "WebApplication", name: "Pathwise Link Checker", applicationCategory: "BusinessApplication", operatingSystem: "Web", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } }];
+---
+<Base title="Free affiliate link checker" description="Paste a tracking link and see every redirect hop, status code and load time before you send traffic." jsonLd={ld}>
+  <PageHero eyebrow="Free tool" title="Check your tracking link before you send traffic" lead="Paste any link. We follow every redirect and show you the path, the status codes and the time taken." />
+  <section class="section">
+    <div class="wrap max-w-4xl">
+      <form id="lc" class="card reveal !p-6 sm:!p-8" novalidate>
+        <label class="label" for="lc-url">Link to check</label>
+        <div class="flex flex-col gap-3 sm:flex-row"><input id="lc-url" maxlength="2048" class="field" placeholder="https://example.com/offer?aff=123" autocomplete="off" inputmode="url" /><button class="btn btn-primary shrink-0 whitespace-nowrap" type="submit" data-cta="link_check_run">Check link</button></div>
+        <p id="lc-err" role="alert" hidden class="field-error"></p>
+        <p class="mt-2 text-sm text-grey">Try: <button type="button" id="sample" class="inline-flex min-h-6 items-center font-semibold text-blue underline underline-offset-4">use a sample redirect chain</button></p>
+      </form>
+
+      <div id="result" hidden class="mt-8">
+        <div class="grid gap-4 sm:grid-cols-4" id="summary"></div>
+        <ol id="trace" class="mt-8 grid gap-3"></ol>
+        <p id="note" class="mt-4 text-sm text-grey"></p>
+      </div>
+
+      <div class="mt-16 grid gap-6 sm:grid-cols-3">
+        {[["Destination", "See the final landing page, not just the first redirect.", "link"], ["Hops and status", "Spot long chains, 404s and server errors.", "layers"], ["Redirect time", "Slow redirects lose clicks. See where the time goes.", "clock"]].map(([t, d, i]) => <div class="card reveal"><span class="icon-box"><Icon name={i} /></span><h2 class="mt-4 text-lg">{t}</h2><p class="mt-1 text-[0.95rem] text-grey">{d}</p></div>)}
+      </div>
+    </div>
+  </section>
+  <Cta title="Test every link automatically" text="Scheduled offer tests and alerts are part of Marketing Automation." />
+
+  <script>
+    import { track } from "../scripts/martech";
+    type Hop = { url: string; status: number; ms: number };
+    type Res = { ok: boolean; hops?: Hop[]; final?: string; status?: number; total_ms?: number; error?: string };
+    const form = document.getElementById("lc") as HTMLFormElement, input = document.getElementById("lc-url") as HTMLInputElement;
+    const err = document.getElementById("lc-err")!, result = document.getElementById("result")!, trace = document.getElementById("trace")!, summary = document.getElementById("summary")!, note = document.getElementById("note")!;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+    const tone = (s: number) => (s >= 200 && s < 300 ? "bg-green/10 text-green" : s >= 300 && s < 400 ? "bg-mist text-blue" : "bg-pink/10 text-pink");
+    // Used when no function runtime is available (local preview) and for the sample button.
+    const demo = (): Res => ({ ok: true, final: "https://shop.example/landing?utm_source=partner", status: 200, total_ms: 612, hops: [
+      { url: "https://track.example/c/abc123", status: 302, ms: 118 }, { url: "https://redir.example/go?id=77", status: 301, ms: 164 }, { url: "https://shop.example/landing?utm_source=partner", status: 200, ms: 330 }] });
+    function show(r: Res, label = "") {
+      result.hidden = false;
+      const hops = r.hops || [];
+      summary.innerHTML = [["Result", r.ok ? "Working" : "Problem"], ["Hops", String(Math.max(hops.length - 1, 0))], ["Final status", String(r.status ?? "none")], ["Total time", r.total_ms ? `${r.total_ms} ms` : "n/a"]]
+        .map(([a, b]) => `<div class="card !p-4"><p class="text-sm text-grey">${a}</p><p class="text-xl font-extrabold text-navy">${b}</p></div>`).join("");
+      trace.innerHTML = hops.map((h, i) => `<li class="card flex flex-wrap items-center gap-3 !p-4"><span class="grid h-8 w-8 place-items-center rounded-full bg-navy text-sm font-bold text-white">${i + 1}</span><span class="min-w-0 flex-1 break-all font-semibold text-navy">${esc(h.url)}</span><span class="rounded-full px-3 py-1 text-sm font-bold ${tone(h.status)}">${h.status || "failed"}</span><span class="text-sm text-grey">${h.ms} ms</span></li>`).join("");
+      note.textContent = (r.error ? r.error + " " : "") + label;
+    }
+    const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+    const btn = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+    let ctl: AbortController | null = null;
+    const fail = (m: string) => { err.textContent = m; err.hidden = false; input.setAttribute("aria-invalid", "true"); input.setAttribute("aria-describedby", "lc-err"); };
+    const clear = () => { err.textContent = ""; err.hidden = true; input.removeAttribute("aria-invalid"); input.removeAttribute("aria-describedby"); };
+    function problem(v: string): string {
+      if (!v) return "Enter a link to check";
+      if (v.length > 2048) return "That link is too long. Links can be up to 2,048 characters";
+      if (/\s/.test(v)) return "Remove the spaces from the link";
+      if (/^[a-z][a-z0-9+.-]*:/i.test(v) && !/^https?:\/\//i.test(v)) return "Only http and https links can be checked";
+      try { const u = new URL(/^https?:\/\//i.test(v) ? v : "https://" + v); if (!u.hostname.includes(".") || u.hostname.startsWith(".") || u.hostname.endsWith(".")) return "Enter a full web address, for example example.com/offer"; } catch { return "That does not look like a web address. Try example.com/offer"; }
+      return "";
+    }
+    async function run(raw: string) {
+      const url = raw.trim(); clear(); result.hidden = true;
+      const p = problem(url); if (p) { fail(p); input.focus(); return; }
+      if (!navigator.onLine) { fail("You appear to be offline. Check your connection and try again"); return; }
+      ctl?.abort(); ctl = new AbortController(); const timer = setTimeout(() => ctl!.abort(), 25000);
+      btn.disabled = true; btn.textContent = "Checking..."; form.setAttribute("aria-busy", "true");
+      const t = performance.now();
+      try {
+        const res = await fetch(`/api/check-link?url=${encodeURIComponent(url)}`, { signal: ctl.signal });
+        const isJson = (res.headers.get("content-type") || "").includes("json");
+        if (!isJson) { if (local || res.status === 404) throw new Error("no runtime"); throw new Error("bad response"); }
+        const data: Res = await res.json();
+        if (!res.ok && data.error) { fail(data.error.replace(/\.$/, "")); return; }
+        show(data); track("link_check", { ok: data.ok, hops: data.hops?.length ?? 0, ms: Math.round(performance.now() - t) });
+      } catch (e) {
+        const name = (e as Error).name, msg = (e as Error).message;
+        if (msg === "no runtime") { show(demo(), "Showing a sample trace: the live checker runs once the site is deployed."); track("link_check", { demo: true }); }
+        else if (name === "AbortError") fail("The check took too long. Try again, or test a different link");
+        else fail("We could not run the check right now. Please try again in a minute");
+      } finally { clearTimeout(timer); btn.disabled = false; btn.textContent = btn.dataset.label || "Check link"; form.removeAttribute("aria-busy"); }
+    }
+    btn.dataset.label = btn.textContent || "Check link";
+    input.addEventListener("input", () => { if (input.getAttribute("aria-invalid")) clear(); });
+    form.addEventListener("submit", (e) => { e.preventDefault(); run(input.value); });
+    document.getElementById("sample")!.addEventListener("click", () => { input.value = "https://track.example/c/abc123"; show(demo(), "Sample data for illustration."); });
+  </script>
+</Base>

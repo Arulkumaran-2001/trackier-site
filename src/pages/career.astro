@@ -1,0 +1,58 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Icon from "../components/Icon.astro";
+import { roles, perks } from "../data/company";
+const ld = roles.map((r) => ({ "@context": "https://schema.org", "@type": "JobPosting", title: r.title, description: r.about, employmentType: "FULL_TIME", hiringOrganization: { "@type": "Organization", name: "Pathwise" }, jobLocationType: r.where.startsWith("Remote") ? "TELECOMMUTE" : undefined, datePosted: "2026-12-01" }));
+const teams = ["All", ...new Set(roles.map((r) => r.team))];
+const steps = [["Intro call", "A short conversation about you, the role and what you want next."], ["Skills conversation", "A practical discussion on real work, not a trick puzzle."], ["Meet the team", "Time with the people you would work with every day."], ["Offer", "A clear offer, usually within three working days."]];
+---
+<Base title="Careers: build a career with purpose" description="Open roles in engineering, growth, customer success and trust. Hybrid and remote options." jsonLd={ld}>
+  <PageHero eyebrow="Careers" title="Build work you are proud of" lead="Join a small team making partner marketing honest, measurable and fair.">
+    <a href="#roles" class="btn btn-accent">View open roles</a>
+    <div slot="aside" class="glass rounded-2xl p-6 sm:p-8">
+      <p class="text-sm font-semibold text-sky/80">Open roles</p>
+      <p class="mt-1 text-5xl font-bold text-white font-display">{roles.length}</p>
+      <ul class="mt-6 grid gap-2">{roles.map((r) => <li><a href="#roles" class="flex items-center justify-between gap-3 rounded-lg border border-white/10 px-4 py-3 text-white hover:border-white/40"><span class="min-w-0"><b class="block truncate">{r.title}</b><span class="text-sm text-sky/70">{r.team} &middot; {r.where}</span></span><Icon name="arrow" size={18} class="shrink-0 text-mint" /></a></li>)}</ul>
+    </div>
+  </PageHero>
+
+  <section class="section"><div class="wrap">
+    <div class="reveal max-w-2xl"><span class="eyebrow">Why join</span><h2 class="mt-4">What you can expect</h2></div>
+    <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{perks.map(([t, d, i]) => <div class="card card-hover reveal"><span class="icon-box"><Icon name={i} /></span><h3 class="mt-5 text-lg">{t}</h3><p class="mt-2 text-grey">{d}</p></div>)}</div>
+  </div></section>
+
+  <section id="roles" class="section bg-mist/60"><div class="wrap max-w-4xl">
+    <div class="reveal"><span class="eyebrow">Open roles</span><h2 class="mt-4">Find your place</h2></div>
+    <div class="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter by team">{teams.map((t, i) => <button type="button" data-team={t} aria-pressed={i === 0} class="chip">{t}</button>)}</div>
+    <div class="mt-8 grid gap-4">
+      {roles.map((r) => (
+        <details data-faq data-role-team={r.team} class="group card reveal !p-0 open:border-blue/40">
+          <summary class="flex cursor-pointer list-none flex-wrap items-center gap-x-6 gap-y-1 p-6 [&::-webkit-details-marker]:hidden">
+            <span class="min-w-0 flex-1"><span class="block text-xl font-bold text-navy font-display">{r.title}</span><span class="text-sm text-grey">{r.team} &middot; {r.where} &middot; {r.type}</span></span>
+            <Icon name="chevron" class="shrink-0 transition-transform group-open:rotate-180" />
+          </summary>
+          <div class="grid gap-6 border-t border-line p-6 md:grid-cols-2">
+            <p class="text-ink md:col-span-2">{r.about}</p>
+            <div><h3 class="text-base">What you will do</h3><ul class="mt-3 list-disc space-y-1.5 pl-5 text-grey">{r.do.map((x) => <li>{x}</li>)}</ul></div>
+            <div><h3 class="text-base">What you bring</h3><ul class="mt-3 list-disc space-y-1.5 pl-5 text-grey">{r.need.map((x) => <li>{x}</li>)}</ul></div>
+            <div class="md:col-span-2"><a href={`/contact-us/?role=${r.id}`} class="btn btn-primary" data-cta={`apply_${r.id}`}>Apply for this role</a></div>
+          </div>
+        </details>
+      ))}
+    </div>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div class="reveal max-w-2xl"><span class="eyebrow">Hiring process</span><h2 class="mt-4">Four steps, no surprises</h2></div>
+    <ol class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      {steps.map(([t, d], i) => <li class="card reveal"><span class="grid h-10 w-10 place-items-center rounded-lg bg-navy font-bold text-mint">{i + 1}</span><h3 class="mt-5 text-lg">{t}</h3><p class="mt-2 text-grey">{d}</p></li>)}
+    </ol>
+  </div></section>
+
+  <script>
+    const chips = [...document.querySelectorAll<HTMLButtonElement>("[data-team]")];
+    const rows = [...document.querySelectorAll<HTMLElement>("[data-role-team]")];
+    chips.forEach((c) => c.addEventListener("click", () => { chips.forEach((x) => x.setAttribute("aria-pressed", String(x === c))); rows.forEach((r) => (r.hidden = c.dataset.team !== "All" && r.dataset.roleTeam !== c.dataset.team)); }));
+  </script>
+</Base>

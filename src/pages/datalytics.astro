@@ -1,0 +1,58 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Cta from "../components/Cta.astro";
+import Icon from "../components/Icon.astro";
+import Cover from "../components/Cover.astro";
+import LeadForm from "../components/LeadForm.astro";
+import { index } from "../data/editorial";
+import { getPosts, fmtDate } from "../lib/blog";
+const latest = (await getPosts()).slice(0, 3);
+---
+<Base title="Datalytics: the partner marketing index" description="Datalytics is our yearly look at how partner marketing is changing: platform signals, campaign patterns, objective trends and ecosystem shifts (sample content).">
+  <PageHero eyebrow="Datalytics" title="The yearly index of partner marketing" lead="Datalytics reads the signals behind partner programmes: where traffic quality is moving, which structures hold up and what is changing in the ecosystem. Sample edition written for this exercise.">
+    <a href="#get-index" class="btn btn-accent" data-cta="datalytics_hero">Get the sample index</a>
+    <a href="#inside" class="btn btn-ghost-dark">See what is inside</a>
+  </PageHero>
+
+  <section id="inside" class="section"><div class="wrap">
+    <div class="max-w-2xl"><p class="eyebrow">Inside the index</p><h2 class="mt-3">Four lenses on one programme</h2><p class="mt-4 text-grey">Each chapter turns raw numbers into a decision you can take to your next planning meeting.</p></div>
+    <div class="mt-12 grid gap-6 sm:grid-cols-2">
+      {index.themes.map(([t, d, i], n) => (
+        <article class="card card-hover reveal flex gap-5">
+          <span class="icon-box shrink-0"><Icon name={i} /></span>
+          <div><p class="text-sm font-semibold text-blue">Chapter {n + 1}</p><h3 class="mt-1 !text-xl">{t}</h3><p class="mt-2 text-grey">{d}</p></div>
+        </article>
+      ))}
+    </div>
+  </div></section>
+
+  <section class="section bg-mist"><div class="wrap">
+    <div class="max-w-2xl"><p class="eyebrow">Headline signals</p><h2 class="mt-3">A first look at the numbers</h2><p class="mt-4 text-grey">Illustrative figures for this exercise. A live edition would use your own platform data.</p></div>
+    <dl class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {index.signals.map(([n, l]) => (
+        <div class="card reveal !p-6"><dt class="sr-only">{l}</dt><dd><p class="font-display text-4xl font-extrabold text-navy">{n}</p><p class="mt-2 text-grey">{l}</p></dd></div>
+      ))}
+    </dl>
+  </div></section>
+
+  <section class="section"><div class="wrap grid items-start gap-12 lg:grid-cols-[1fr_0.85fr]">
+    <div>
+      <p class="eyebrow">From the magazine</p><h2 class="mt-3">Latest reading</h2>
+      <ul class="mt-8 grid gap-5">
+        {latest.map((p) => (
+          <li><a href={`/blog/${p.id}/`} class="card card-hover reveal grid gap-5 sm:grid-cols-[9rem_1fr]">
+            <Cover seed={p.id} class="h-28 w-full rounded-lg sm:h-full" />
+            <div><p class="text-sm font-semibold text-blue">{p.data.category} &middot; <time datetime={p.data.date.toISOString().slice(0, 10)} class="text-grey">{fmtDate(p.data.date)}</time></p><h3 class="mt-1 !text-lg">{p.data.title}</h3><p class="mt-2 text-sm text-grey">{p.data.excerpt}</p></div>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+    <div id="get-index" class="card reveal !p-6 sm:!p-8 lg:sticky lg:top-28">
+      <h2 class="!text-2xl">Get the sample index</h2>
+      <p class="mt-2 text-grey">Tell us where to send it. We will email a short sample chapter.</p>
+      <div class="mt-6"><LeadForm type="resource" resource="datalytics-index" cta="Send me the index" /></div>
+    </div>
+  </div></section>
+  <Cta title="Want these signals for your own programme?" text="Book a walkthrough and we will show the same views on your data." />
+</Base>

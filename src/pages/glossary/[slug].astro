@@ -1,0 +1,34 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import Cta from "../../components/Cta.astro";
+import Icon from "../../components/Icon.astro";
+import { render } from "astro:content";
+import { getTerms } from "../../lib/blog";
+export async function getStaticPaths() { return (await getTerms()).map((e) => ({ params: { slug: e.id }, props: { entry: e } })); }
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const g = { slug: entry.id, ...entry.data };
+const sorted = (await getTerms()).map((e) => ({ slug: e.id, ...e.data }));
+const i = sorted.findIndex((x) => x.slug === g.slug);
+const prev = sorted[i - 1], next = sorted[i + 1];
+const rel = g.related.map((s) => sorted.find((x) => x.slug === s)!);
+const ld = [{ "@context": "https://schema.org", "@type": "DefinedTerm", name: g.term, description: g.short, inDefinedTermSet: "https://pathwise-site.pages.dev/glossary/" }];
+---
+<Base title={`${g.term}: meaning and examples`} description={g.short} jsonLd={ld}>
+  <PageHero title={g.term} lead={g.short} crumbs={[["Home", "/"], ["Glossary", "/glossary/"], [g.term]]} />
+  <section class="section"><div class="wrap grid gap-12 lg:grid-cols-[1fr_320px]">
+    <div>
+      <div class="prose-t"><Content /></div>
+      <nav class="mt-14 grid gap-4 sm:grid-cols-2" aria-label="Neighbouring terms">
+        {prev ? <a href={`/glossary/${prev.slug}/`} class="card card-hover !p-6"><p class="text-sm text-grey">Previous term</p><p class="mt-1 font-semibold text-navy">{prev.term}</p></a> : <span></span>}
+        {next && <a href={`/glossary/${next.slug}/`} class="card card-hover !p-6 sm:text-right"><p class="text-sm text-grey">Next term</p><p class="mt-1 font-semibold text-navy">{next.term}</p></a>}
+      </nav>
+    </div>
+    <aside class="grid content-start gap-6 lg:sticky lg:top-24 lg:self-start">
+      {rel.length > 0 && <div class="card !p-6"><p class="font-semibold text-navy">Related terms</p><div class="mt-4 flex flex-wrap gap-2">{rel.map((r) => <a href={`/glossary/${r.slug}/`} class="chip">{r.term}</a>)}</div></div>}
+      <div class="card !p-6"><p class="font-semibold text-navy">See it in practice</p><p class="mt-2 text-grey">Watch how Pathwise handles this in a live walkthrough.</p><a href="/request-demo/" class="btn btn-primary mt-5 w-full" data-cta="glossary_demo">Book a Demo <Icon name="arrow" size={18} /></a></div>
+    </aside>
+  </div></section>
+  <Cta />
+</Base>

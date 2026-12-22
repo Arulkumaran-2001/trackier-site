@@ -1,0 +1,30 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Icon from "../components/Icon.astro";
+import Cta from "../components/Cta.astro";
+import { events } from "../data/resources";
+const now = new Date("2026-12-21");
+const upcoming = events.filter((e) => new Date(e.date) >= now).sort((a, b) => +new Date(a.date) - +new Date(b.date));
+const past = events.filter((e) => new Date(e.date) < now);
+const d = (s: string) => new Date(s);
+const ld = upcoming.map((e) => ({ "@context": "https://schema.org", "@type": "Event", name: e.name, startDate: e.date, eventAttendanceMode: e.place === "Online" ? "https://schema.org/OnlineEventAttendanceMode" : "https://schema.org/OfflineEventAttendanceMode", location: { "@type": "Place", name: e.place }, description: e.note, organizer: { "@type": "Organization", name: "Pathwise" } }));
+---
+<Base title="Events and conferences" description="Meet the team at conferences, meetups and webinars (sample schedule for this exercise)." jsonLd={ld}>
+  <PageHero eyebrow="Events" title="Meet us in person or online" lead="Conferences, roundtables and webinars. Sample schedule for this exercise." />
+  <section class="section"><div class="wrap max-w-4xl">
+    <h2 class="reveal">Upcoming</h2>
+    <ol class="mt-8 grid gap-6">
+      {upcoming.map((e) => (
+        <li class="card card-hover reveal flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <div class="grid h-20 w-20 shrink-0 place-items-center rounded-lg bg-navy text-center text-sky"><span><b class="block text-3xl leading-none">{d(e.date).getDate()}</b><span class="text-xs font-bold uppercase tracking-wider">{d(e.date).toLocaleDateString("en-GB", { month: "short" })}</span></span></div>
+          <div class="min-w-0 flex-1"><p class="text-sm font-bold text-blue">{e.kind}</p><h3 class="text-xl">{e.name}</h3><p class="mt-1 flex items-center gap-2 text-grey"><Icon name="pin" size={16} />{e.place}</p><p class="mt-1 text-[0.95rem] text-grey">{e.note}</p></div>
+          <a href="/contact-us/" class="btn btn-ghost w-full !py-2.5 sm:w-auto sm:shrink-0" data-cta={`event_${e.name}`}>Book a meeting</a>
+        </li>
+      ))}
+    </ol>
+    <h2 class="reveal mt-16 text-3xl">Past events</h2>
+    <ul class="mt-6 grid gap-3">{past.map((e) => <li class="flex flex-wrap justify-between gap-2 rounded-xl border border-line px-5 py-4"><span class="font-semibold text-navy">{e.name}</span><span class="text-grey">{e.place} &middot; {d(e.date).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</span></li>)}</ul>
+  </div></section>
+  <Cta title="Hosting an event?" text="We are happy to speak on tracking, fraud and attribution." />
+</Base>
