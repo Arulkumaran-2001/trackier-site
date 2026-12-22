@@ -89,6 +89,15 @@ To add or change a blog post, case study or glossary term, add or edit a Markdow
 
 The two text files and the feed are built from the same Markdown and data as the pages, so they update on every build. Pages carry Open Graph and Twitter card tags with a 1200 by 630 image, and structured data for the organisation, site, breadcrumbs, FAQs, articles, glossary terms, software and jobs.
 
+## Security headers
+
+`public/_headers` sets these on every page and file:
+
+- **Content-Security-Policy**: scripts, fonts, images and connections only from this site, plus Google Tag Manager (loaded only after consent). Frames, plugins and other form targets are blocked. The build keeps every script as a separate file and the pages use no inline event handlers, so the script rule has no exceptions. Styles still allow inline rules, because many elements carry style attributes.
+- **Strict-Transport-Security**, **X-Frame-Options**, **X-Content-Type-Options**, **Referrer-Policy**, **Cross-Origin-Opener-Policy** and a restrictive **Permissions-Policy**.
+
+If you add a third-party script (a chat widget, analytics), add its address to `script-src` and `connect-src` in `public/_headers` or the browser will block it.
+
 ## Design rules
 
 - Two fonts: Outfit (headings) and Inter (text).

@@ -53,8 +53,11 @@ import { peak } from "../data/editorial";
     </div>
   </div></section>
   <Cta title="Want a peak readiness review?" text="Book a walkthrough and we will check caps, links, fraud rules and payouts with you." />
-  <script define:vars={{ plan: peak.plan }}>
-    const r = document.getElementById("mult"), out = document.getElementById("mult-out"), title = document.getElementById("plan-title"), list = document.getElementById("plan-steps");
+  <script type="application/json" id="plan-data" set:html={JSON.stringify(peak.plan)} />
+  <script>
+    type Step = { upto: number; label: string; steps: string[] };
+    const plan: Step[] = JSON.parse(document.getElementById("plan-data")!.textContent ?? "[]");
+    const r = document.getElementById("mult") as HTMLInputElement, out = document.getElementById("mult-out")!, title = document.getElementById("plan-title")!, list = document.getElementById("plan-steps")!;
     const draw = () => {
       const v = Number(r.value), p = plan.find((x) => v <= x.upto) || plan[plan.length - 1];
       out.textContent = v + "x"; title.textContent = p.label;

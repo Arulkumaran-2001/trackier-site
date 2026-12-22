@@ -23,5 +23,6 @@ export default defineConfig({
   trailingSlash: "always",
   build: { format: "directory" },
   integrations: [sitemap({ filter: (page) => !page.includes("/thankyou/") }), rootSitemap(SITE)],
-  vite: { plugins: [tailwindcss()] },
+  // assetsInlineLimit 0 keeps every script a separate file, so the Content-Security-Policy needs no inline-script exceptions.
+  vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
 });
