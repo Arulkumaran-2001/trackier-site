@@ -173,4 +173,7 @@ function chrome() {
 
 chrome();
 const later = (fn: () => void) => ("requestIdleCallback" in window ? (window as any).requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
-[counters, tour, carousel, fraudSim, liveDash, heroCanvas].forEach((fn, i) => setTimeout(() => later(fn), i * 60));
+/* one start-up job per idle slot, so no single task holds the main thread */
+const jobs = [counters, tour, carousel, fraudSim, liveDash, heroCanvas];
+const step = () => { const job = jobs.shift(); if (job) later(() => { job(); setTimeout(step, 30); }); };
+step();

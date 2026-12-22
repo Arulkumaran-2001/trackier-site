@@ -60,7 +60,11 @@ const bentoLogos = ["St", "Ca", "Ma", "Em", "We", "Pr", "Wa", "Au"];
                 </svg>
                 <div class="mt-1 flex justify-between text-[0.7rem] text-grey" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>Now</span></div>
               </div>
-                <div class="min-w-0 rounded-lg border border-line p-3"><p class="mb-2 text-xs font-semibold text-navy">Latest events</p><ul data-feed class="grid gap-1.5 text-sm" aria-label="Live events"></ul></div>
+                <div class="min-w-0 rounded-lg border border-line p-3"><p class="mb-2 text-xs font-semibold text-navy">Latest events</p><ul data-feed class="grid gap-1.5 text-sm" aria-label="Live events">
+                  {[["conv", "Conversion", "Summer sale, IN", "$72.19"], ["conv", "Lead", "Webinar, UK", "$9.58"], ["bad", "Blocked", "Proxy, RU", "proxy"], ["conv", "Install", "App launch, US", "$4.20"]].map(([k, a, b, v]) => (
+                    <li class={"flex items-center gap-3 rounded-lg px-3 py-2 " + (k === "bad" ? "bg-pink/10" : "bg-mist")}><span class={"h-2 w-2 shrink-0 rounded-full " + (k === "bad" ? "bg-pink" : "bg-blue")}></span><span class="min-w-0 flex-1"><b class="block truncate text-navy">{a}</b><span class="block truncate text-xs text-grey">{b}</span></span><b class={k === "bad" ? "text-pink" : "text-green"}>{v}</b></li>
+                  ))}
+                </ul></div>
               </div>
             </div>
           </div>

@@ -2,6 +2,12 @@
 @import "@fontsource-variable/outfit";
 @import "@fontsource-variable/inter";
 
+/* Fallbacks sized to match the web fonts, so text does not re-wrap when they finish loading */
+@font-face { font-family: "Inter Fallback"; font-weight: 400 500; src: local("Arial"), local("Helvetica"), local("Liberation Sans"); size-adjust: 106.9%; ascent-override: 90.7%; descent-override: 22.4%; line-gap-override: 0%; }
+@font-face { font-family: "Inter Fallback"; font-weight: 600 800; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Liberation Sans Bold"); size-adjust: 101.5%; ascent-override: 95.6%; descent-override: 23.6%; line-gap-override: 0%; }
+@font-face { font-family: "Outfit Fallback"; font-weight: 400 500; src: local("Arial"), local("Helvetica"), local("Liberation Sans"); size-adjust: 100.4%; ascent-override: 99.6%; descent-override: 25.9%; line-gap-override: 0%; }
+@font-face { font-family: "Outfit Fallback"; font-weight: 600 800; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Liberation Sans Bold"); size-adjust: 96.1%; ascent-override: 104%; descent-override: 27.1%; line-gap-override: 0%; }
+
 /*
   Design standards
   Fonts   : Outfit (headings), Inter (body, UI)
@@ -12,8 +18,8 @@
   Motion  : colour, border and shadow only. Nothing lifts or moves on hover.
 */
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit Variable", "Outfit Fallback", ui-sans-serif, system-ui, sans-serif;
   --color-navy: #0b1b26;
   --color-navy-2: #12303a;
   --color-deep: #0b1b26;

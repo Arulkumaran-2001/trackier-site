@@ -94,7 +94,7 @@ To add or change a blog post, case study or glossary term, add or edit a Markdow
 
 - Keyboard-operable menus, custom select lists and chat panel; visible focus; skip link.
 - Reduced-motion settings are respected.
-- Checked with Lighthouse and axe rules on the live site: 100 for accessibility, best practices and SEO on every page tested. Performance is 100 on pricing, blog and contact pages, and 94 (desktop) and 88 (mobile) on the home page.
+- Checked with Lighthouse and axe rules on the live site: 100 for accessibility, best practices and SEO on every page tested. Performance is 100 on pricing, blog and contact pages. On the home page, layout shift is 0.015 or less and desktop performance is 96 to 100. Mobile performance varies between runs (79 to 100, median 95) with the load on the test machine.
 - Layout checked from 320px to 1920px wide.
 
 ## Deploy to Cloudflare Pages
