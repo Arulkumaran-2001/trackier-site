@@ -1,6 +1,6 @@
 # Pathwise
 
-A partner marketing platform website: 105 static pages, a small tracking and consent layer, and two serverless endpoints. Built with Astro and Tailwind CSS, hosted on Cloudflare Pages.
+A partner marketing platform website: 107 static pages (105 in the sitemap; the thank-you and 404 pages are left out), a small tracking and consent layer, and two serverless endpoints. Built with Astro and Tailwind CSS, hosted on Cloudflare Pages.
 
 All copy, figures, outlets and customer stories are **original sample content** written for this exercise. The brand, logo and visuals are original and drawn in code.
 
