@@ -4,12 +4,7 @@ import PageHero from "../components/PageHero.astro";
 import Icon from "../components/Icon.astro";
 import Faq from "../components/Faq.astro";
 import Cta from "../components/Cta.astro";
-import { features, pricingFaq, goals } from "../data/pricing";
-const tiers = [
-  { id: "launch", name: "Launch", for: "Teams starting a partner programme", pts: ["Up to 100,000 tracked conversions a month", "Core tracking, reports and smart links", "Standard fraud rules", "Email support"] },
-  { id: "growth", name: "Growth", for: "Programmes scaling past their first hundred partners", pts: ["Up to 1 million conversions a month", "Multi-touch attribution and automation", "Per-partner fraud rules", "Automated invoicing", "Priority chat support"], hot: true },
-  { id: "scale", name: "Scale", for: "Networks and agencies running many programmes", pts: ["Unlimited conversions", "White-label partner portal", "Custom roles, single sign-on and audit logs", "Dedicated onboarding and migration", "Named success manager"] },
-];
+import { features, pricingFaq, goals, tiers } from "../data/pricing";
 const rows = [["Tracked conversions", "100k", "1M", "Unlimited"], ["Multi-touch attribution", "-", "yes", "yes"], ["Fraud rules per partner", "-", "yes", "yes"], ["Automated invoicing", "-", "yes", "yes"], ["White-label portal", "-", "-", "yes"], ["Single sign-on and audit logs", "-", "-", "yes"], ["Support", "Email", "Priority chat", "Dedicated manager"]];
 ---
 <Base title="Pricing: your goals, your growth, your price" description="Answer a few questions and get a quote that fits your programme. Track your first 10,000 conversions free for 30 days.">

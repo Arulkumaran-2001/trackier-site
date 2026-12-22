@@ -58,7 +58,9 @@
 }
 
 @layer components {
-  .wrap { @apply mx-auto w-full max-w-[1440px] px-5 sm:px-[30px] lg:px-10; }
+  .wrap { --gx: 1.25rem; @apply mx-auto w-full max-w-[1440px]; padding-inline: max(var(--gx), env(safe-area-inset-left)) max(var(--gx), env(safe-area-inset-right)); }
+  @media (min-width: 640px) { .wrap { --gx: 30px; } }
+  @media (min-width: 1024px) { .wrap { --gx: 2.5rem; } }
   .section { @apply py-14 sm:py-20 lg:py-28; }
   .hero-pad { @apply pb-12 pt-12 sm:pb-16 sm:pt-16 lg:pb-24 lg:pt-24; }
   .eyebrow { @apply inline-flex items-center rounded-full border border-blue/30 bg-mist px-3.5 py-1 text-sm font-semibold text-blue; }

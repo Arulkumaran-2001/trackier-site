@@ -13,13 +13,17 @@ export interface Props {
   noindex?: boolean;
   type?: "website" | "article";
   published?: string;
+  modified?: string;
+  image?: string;
+  imageAlt?: string;
 }
-const { title, description = site.description, jsonLd = [], noindex = false, type = "website", published } = Astro.props;
+const { title, description = site.description, jsonLd = [], noindex = false, type = "website", published, modified, image = "/og-image.png", imageAlt = "Pathwise: one platform for every partner, click and payout" } = Astro.props;
+const imageUrl = new URL(image, site.url).href;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const full = title.includes("Pathwise") ? title : `${title} | Pathwise`;
 const org = {
   "@context": "https://schema.org", "@type": "Organization", name: "Pathwise", url: site.url,
-  logo: `${site.url}/favicon.svg`, description: site.description,
+  logo: `${site.url}/icon-512.png`, description: site.description,
 };
 const web = { "@context": "https://schema.org", "@type": "WebSite", name: "Pathwise", url: site.url };
 const crumbs = Astro.url.pathname.split("/").filter(Boolean);
@@ -34,20 +38,38 @@ const breadcrumb = crumbs.length ? {
 <html lang="en" data-gtm={site.gtmId || undefined}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{full}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#050a2c" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title="Pathwise blog" href="/rss.xml" />
+    <meta name="theme-color" content="#0b1b26" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Pathwise" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
     {noindex && <meta name="robots" content="noindex,nofollow" />}
     <meta property="og:site_name" content="Pathwise" />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
     {published && <meta property="article:published_time" content={published} />}
+    {modified && <meta property="article:modified_time" content={modified} />}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={full} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     {[org, web, ...(breadcrumb ? [breadcrumb] : []), ...jsonLd].map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
   </head>
   <body>

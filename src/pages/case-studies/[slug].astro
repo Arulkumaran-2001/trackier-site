@@ -5,11 +5,13 @@ import Cover from "../../components/Cover.astro";
 import Cta from "../../components/Cta.astro";
 import Icon from "../../components/Icon.astro";
 import { getCases } from "../../lib/blog";
+import { site } from "../../data/site";
 export async function getStaticPaths() { return (await getCases()).map((e) => ({ params: { slug: e.id }, props: { c: { slug: e.id, ...e.data } } })); }
 const { c } = Astro.props;
 const more = (await getCases()).filter((x) => x.id !== c.slug).slice(0, 3).map((e) => ({ slug: e.id, ...e.data }));
+const ld = [{ "@context": "https://schema.org", "@type": "Article", headline: c.headline, description: c.summary, articleSection: "Case study", about: c.sector, image: [`${site.url}/og-image.png`], inLanguage: "en", author: { "@type": "Organization", name: "Pathwise editorial team", url: `${site.url}/about-us/` }, publisher: { "@type": "Organization", name: "Pathwise", url: site.url, logo: { "@type": "ImageObject", url: `${site.url}/icon-512.png` } }, mainEntityOfPage: { "@type": "WebPage", "@id": `${site.url}/case-studies/${c.slug}/` } }];
 ---
-<Base title={c.headline} description={c.summary}>
+<Base title={c.headline} description={c.summary} type="article" jsonLd={ld}>
   <PageHero title={c.headline} crumbs={[["Home", "/"], ["Case studies", "/case-studies/"], [c.client]]}>
     <p slot="meta" class="text-sky/75">{c.sector} &middot; {c.client}</p>
   </PageHero>

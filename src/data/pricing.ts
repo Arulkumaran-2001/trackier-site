@@ -22,3 +22,9 @@ export const pricingFaq = [
 ];
 
 export const goals = ["Improve attribution accuracy and reporting", "Increase conversions and ROAS", "Launch or scale an affiliate programme", "Automate campaign tracking", "Expand partner base or traffic sources", "Reduce CPA or CAC"];
+
+export const tiers = [
+  { id: "launch", name: "Launch", for: "Teams starting a partner programme", pts: ["Up to 100,000 tracked conversions a month", "Core tracking, reports and smart links", "Standard fraud rules", "Email support"] },
+  { id: "growth", name: "Growth", for: "Programmes scaling past their first hundred partners", pts: ["Up to 1 million conversions a month", "Multi-touch attribution and automation", "Per-partner fraud rules", "Automated invoicing", "Priority chat support"], hot: true },
+  { id: "scale", name: "Scale", for: "Networks and agencies running many programmes", pts: ["Unlimited conversions", "White-label partner portal", "Custom roles, single sign-on and audit logs", "Dedicated onboarding and migration", "Named success manager"] },
+];

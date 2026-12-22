@@ -1,0 +1,5 @@
+Contact: https://pathwise-site.pages.dev/contact-us/
+Expires: 2027-12-22T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://pathwise-site.pages.dev/.well-known/security.txt
+Policy: https://pathwise-site.pages.dev/security/

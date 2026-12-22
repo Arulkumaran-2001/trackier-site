@@ -69,10 +69,25 @@ src/
                 submit), fx.ts (animations and live demos)
   styles/       global.css holds the design tokens and shared components
 functions/api/  lead.ts and check-link.ts (Cloudflare Pages Functions)
-public/         favicon, _headers (security and cache headers)
+public/         favicons, home-screen icons, manifest, social image,
+                security.txt, _headers (security and cache headers)
 ```
 
 To add or change a blog post, case study or glossary term, add or edit a Markdown file in `src/content/` (`draft: true` hides it everywhere). The build stops with a clear message if a field is missing, or if a glossary term lists a related term that does not exist. The blog shows 9 posts per page (`PAGE_SIZE` in `src/lib/blog.ts`) with category pages. For other page content, edit the files in `src/data/`. To add a page, add a file in `src/pages/`. Nav and footer links live in `src/data/site.ts`.
+
+## Search and discovery files
+
+| Address | What it is | Source |
+|---|---|---|
+| `/sitemap.xml` and `/sitemap-index.xml` | Every indexable page (105). The thank-you and 404 pages are left out | `astro.config.mjs` |
+| `/robots.txt` | Allows all crawlers, names AI crawlers explicitly, hides `/thankyou/` and `/api/` | `src/pages/robots.txt.ts` |
+| `/llms.txt` | Short, linked summary of the site for language models | `src/lib/llms.ts` |
+| `/llms-full.txt` | The full text of the site (platform, pricing, glossary, case studies, posts) in one file | `src/lib/llms.ts` |
+| `/rss.xml` | Blog feed | `src/pages/rss.xml.ts` |
+| `/manifest.webmanifest` and icons | Home-screen install on Android and iOS | `public/` |
+| `/.well-known/security.txt` | Where to report a security problem | `public/.well-known/` |
+
+The two text files and the feed are built from the same Markdown and data as the pages, so they update on every build. Pages carry Open Graph and Twitter card tags with a 1200 by 630 image, and structured data for the organisation, site, breadcrumbs, FAQs, articles, glossary terms, software and jobs.
 
 ## Design rules
 
@@ -127,7 +142,7 @@ To update the site later: change files, run steps 4 and 5 again.
 ### After deploying: checks
 
 - The home page loads over https and the padlock is shown.
-- `/sitemap-index.xml` and `/robots.txt` show your real address.
+- `/sitemap.xml`, `/sitemap-index.xml`, `/robots.txt`, `/llms.txt` and `/rss.xml` show your real address. The text in `public/og-image.png` names the default address, so redraw it if you move to your own domain.
 - Submit the demo form. A success page means `/api/lead` works; without `CRM_WEBHOOK_URL` the lead appears under Functions logs in the Cloudflare dashboard.
 - Open the link checker and test a real link. Live results (not the sample trace) mean `/api/check-link` works.
 - Click the WhatsApp button and send a test message. WhatsApp opens with the text filled in.

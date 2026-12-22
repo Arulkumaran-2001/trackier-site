@@ -12,9 +12,12 @@ const posts = await getPosts();
 const { Content, headings } = await render(post);
 const toc = headings.filter((h) => h.depth === 2);
 const more = posts.filter((p) => p.id !== post.id && p.data.category === post.data.category).concat(posts.filter((p) => p.id !== post.id && p.data.category !== post.data.category)).slice(0, 3);
-const ld = [{ "@context": "https://schema.org", "@type": "Article", headline: post.data.title, datePublished: post.data.date.toISOString().slice(0, 10), description: post.data.excerpt, author: { "@type": "Organization", name: "Pathwise" }, publisher: { "@type": "Organization", name: "Pathwise" }, mainEntityOfPage: `${site.url}/blog/${post.id}/` }];
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const url = `${site.url}/blog/${post.id}/`;
+const org = { "@type": "Organization", name: "Pathwise", url: site.url, logo: { "@type": "ImageObject", url: `${site.url}/icon-512.png` } };
+const ld = [{ "@context": "https://schema.org", "@type": "Article", headline: post.data.title, datePublished: iso(post.data.date), dateModified: iso(post.data.updated ?? post.data.date), description: post.data.excerpt, articleSection: post.data.category, image: [`${site.url}/og-image.png`], inLanguage: "en", author: { "@type": "Organization", name: "Pathwise editorial team", url: `${site.url}/about-us/` }, publisher: org, mainEntityOfPage: { "@type": "WebPage", "@id": url } }];
 ---
-<Base title={post.data.title} description={post.data.excerpt} type="article" published={post.data.date.toISOString().slice(0, 10)} jsonLd={ld}>
+<Base title={post.data.title} description={post.data.excerpt} type="article" published={iso(post.data.date)} modified={iso(post.data.updated ?? post.data.date)} jsonLd={ld}>
   <article>
     <PageHero title={post.data.title} crumbs={[["Home", "/"], ["Blog", "/blog/"], [post.data.category]]}>
       <p slot="meta" class="text-sky/75">{fmtDate(post.data.date, "long")} &middot; {post.data.read} min read &middot; Pathwise editorial team</p>
