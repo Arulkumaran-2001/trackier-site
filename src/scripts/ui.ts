@@ -114,9 +114,15 @@ if (root) {
   const top = root.querySelector<HTMLButtonElement>("[data-top]")!;
   const ring = top.querySelector<SVGCircleElement>("[data-ring]")!;
   const C = 2 * Math.PI * 21; ring.style.strokeDasharray = String(C);
-  let ticking = false;
+  let ticking = false, lastY = scrollY, run = 0;
+  const chat = root.querySelector<HTMLElement>("[data-wa-panel]")!;
   const onScroll = () => {
     const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    /* On small screens the buttons step aside while reading downwards and return on the first scroll up */
+    const dy = y - lastY; lastY = y;
+    run = Math.sign(dy) === Math.sign(run) ? run + dy : dy;
+    if (y < 120 || !chat.hidden || root.matches(":focus-within") || run < -12) root.removeAttribute("data-away");
+    else if (run > 12) root.setAttribute("data-away", "");
     const show = y > 480; top.toggleAttribute("data-hidden", !show); top.tabIndex = show ? 0 : -1;
     ring.style.strokeDashoffset = String(C * (1 - Math.min(1, y / Math.max(max, 1))));
     ticking = false;
